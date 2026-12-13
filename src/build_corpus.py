@@ -53,12 +53,14 @@ def done(stage: str, key: str) -> bool:
 def hf_download(path_in_repo: str, dest_dir: Path, retries: int = 4) -> Path:
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / Path(path_in_repo).name
+    # clean files live in nolra-corpus, raw files in nolra-raw
+    repo = CLEAN_REPO if path_in_repo.startswith("clean/") else RAW_REPO
     for attempt in range(retries):
         if dest.exists() and dest.stat().st_size > 10_000_000:
             return dest
         r = subprocess.run(
             ["curl", "-sL", "--fail", "-o", str(dest),
-             f"https://huggingface.co/datasets/{RAW_REPO}/resolve/main/{path_in_repo}"],
+             f"https://huggingface.co/datasets/{repo}/resolve/main/{path_in_repo}"],
             check=False,
         )
         if r.returncode == 0 and dest.exists() and dest.stat().st_size > 10_000_000:

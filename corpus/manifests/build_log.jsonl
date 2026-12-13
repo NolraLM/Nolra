@@ -89,3 +89,5 @@
 {"stage": "filter", "key": "ind_Latn_2/train-00041-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 105919, "kept_words": 52128725, "note": "repair run"}}
 {"stage": "filter", "key": "ind_Latn_2/train-00042-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 106001, "kept_words": 52334390, "note": "repair run"}}
 {"stage": "filter", "key": "ind_Latn_1/train-00047-of-00140.parquet", "status": "ok", "stats": {"in_path": "/workspace/Nolra/corpus_stage/build/raw/train-00047-of-00140.parquet", "lang_rows": 76163, "kept_docs": 26219, "kept_words": 17524535, "dropped_short": 0, "dropped_alpha": 8, "dropped_dup": 49936, "secs": 29.2}}
+{"stage": "tokenize", "key": "ind_Latn_1/train-00000-of-00140.parquet", "status": "ok", "stats": null}
+{"stage": "tokenize", "key": "ind_Latn_1/train-00001-of-00140.parquet", "status": "ok", "stats": null}
