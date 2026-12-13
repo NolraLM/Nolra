@@ -44,16 +44,45 @@ def done_ok(shard: str) -> bool:
     return False
 
 
-def process(shard_path: str, tmp_dir: str) -> None:
-    # 1. download
-    run(["hf", "download", "HPLT/HPLT2.0_cleaned", shard_path, "--repo-type", "dataset", "--local-dir", tmp_dir])
-    local = Path(tmp_dir) / shard_path
-    if not local.exists():
-        raise FileNotFoundError(local)
-    # 2. upload mirror (same layout in nolra-raw)
-    run(["hf", "upload", REPO_RAW, str(local), shard_path, "--repo-type", "dataset", "--quiet"])
-    # 3. delete local
-    local.unlink()
+def process_batch(shards: list[str], tmp_dir: str, batch_size: int = 24) -> None:
+    """Download `batch_size` shards, upload the folder once (1 commit), cleanup."""
+    from pathlib import Path as P
+
+    for base in range(0, len(shards), batch_size):
+        chunk = shards[base:base + batch_size]
+        todo = [s for s in chunk if not done_ok(s)]
+        if not todo:
+            for s in chunk:
+                print(f"skip (done) {s}", flush=True)
+            continue
+        stage = P(tmp_dir) / "batch"
+        if stage.exists():
+            for f_ in stage.rglob("*"):
+                if f_.is_file():
+                    f_.unlink()
+        for shard in todo:
+            run(["hf", "download", "HPLT/HPLT2.0_cleaned", shard,
+                 "--repo-type", "dataset", "--local-dir", str(stage)])
+        local_files = [p for p in stage.rglob("*.parquet")]
+        if len(local_files) < len(todo):
+            raise RuntimeError(f"missing downloads: {len(local_files)}/{len(todo)}")
+        # drop hf download cache so only parquet files are committed
+        cache = stage / ".cache"
+        if cache.exists():
+            for f_ in cache.rglob("*"):
+                if f_.is_file():
+                    f_.unlink()
+        # single folder upload = 1 commit for up to `batch_size` shards
+        first = P(chunk[0]).parts[0]
+        # stage already mirrors repo layout: stage/<source_dir>/<file> -> upload at root
+        run(["hf", "upload", REPO_RAW, str(stage), ".", "--repo-type", "dataset", "--quiet"])
+        for shard in chunk:
+            with open(MANIFEST, "a") as f:
+                f.write(json.dumps({"source_dir": first, "shard": shard, "status": "ok"}) + "\n")
+        print(f"batch uploaded {len(todo)} shards ({chunk[0]} .. {chunk[-1]})", flush=True)
+        for f_ in stage.rglob("*"):
+            if f_.is_file():
+                f_.unlink()
 
 
 def main() -> None:
@@ -63,23 +92,7 @@ def main() -> None:
     tmp_dir = sys.argv[4] if len(sys.argv) > 4 else "/tmp/nolra_dl"
     shards = list_shards(source_dir)[start:start + count]
     Path(MANIFEST.parent).mkdir(parents=True, exist_ok=True)
-    for i, shard in enumerate(shards):
-        if done_ok(shard):
-            print(f"skip (done) {shard}", flush=True)
-            continue
-        print(f"[{start + i + 1}/{count}] {shard}", flush=True)
-        try:
-            process(shard, tmp_dir)
-            status = "ok"
-        except Exception as e:  # noqa: BLE001 - log and continue
-            print(f"FAIL {shard}: {e}", file=sys.stderr)
-            status = f"error: {e}"
-        with open(MANIFEST, "a") as f:
-            f.write(json.dumps({"source_dir": source_dir, "shard": shard, "status": status}) + "\n")
-        # cleanup staging
-        for root, _dirs, files in os.walk(tmp_dir, topdown=False):
-            for name in files:
-                Path(root, name).unlink()
+    process_batch(shards, tmp_dir)
 
 
 if __name__ == "__main__":

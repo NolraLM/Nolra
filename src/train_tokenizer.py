@@ -29,7 +29,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("inputs", nargs="+")
     ap.add_argument("--out", default="tokenizer/nolra_bpe.json")
-    ap.add_argument("--sample-docs", type=int, default=400_000)
+    ap.add_argument("--sample-docs", type=int, default=60_000)
     ap.add_argument("--vocab", type=int, default=32768)
     args = ap.parse_args()
 
@@ -43,7 +43,7 @@ def main() -> None:
 
         df = pl.scan_parquet(p).select("text").collect(engine="streaming")
         k = max(1, df.height // per_shard)
-        docs.extend(t[:10_000] for t in df["text"][::k].to_list()[:per_shard])
+        docs.extend(t[:5_000] for t in df["text"][::k].to_list()[:per_shard])
     print(f"sampled {len(docs)} docs for tokenizer training", flush=True)
 
     tok = Tokenizer(models.BPE())

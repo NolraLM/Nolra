@@ -84,6 +84,8 @@ def raw_keys(lang_prefix: str) -> list[str]:
 
 
 def stage_filter(limit: int | None, lang_prefix: str) -> None:
+    """Filter raw shards; upload cleaned files in folder batches (1 commit / N shards)
+    to stay under HF's commit rate limit."""
     import filter_corpus
 
     keys = raw_keys(lang_prefix)
@@ -91,16 +93,44 @@ def stage_filter(limit: int | None, lang_prefix: str) -> None:
         keys = keys[:limit]
     todo = [k for k in keys if not done("filter", k)]
     print(f"filter stage: {len(keys)} raw shards, {len(todo)} todo", flush=True)
+
+    BATCH = 16
+    pending: list[tuple[str, Path, dict]] = []
+
+    def flush_batch() -> None:
+        if not pending:
+            return
+        n_upload = sum(1 for _k, _o, s in pending if s["kept_docs"] > 0)
+        if n_upload:
+            r = subprocess.run(
+                ["hf", "upload", CLEAN_REPO, str(WORK / "clean"), "clean",
+                 "--repo-type", "dataset", "--quiet"],
+                check=False, capture_output=True, text=True,
+            )
+            if r.returncode != 0:
+                raise RuntimeError(f"batch upload failed: {r.stderr[-500:]}")
+        for key, out, stats in pending:
+            if stats["kept_docs"] > 0:
+                out.unlink(missing_ok=True)
+            else:
+                # all-duplicate shard: cleaned content already covered elsewhere
+                out.unlink(missing_ok=True)
+            log_ok("filter", key, stats)
+        print(f"batch done: {len(pending)} shards ({n_upload} uploaded)", flush=True)
+        pending.clear()
+
     for key in todo:
         remote = f"{key}.parquet" if not key.endswith(".parquet") else key
         local = hf_download(remote, WORK / "raw")
         out = WORK / "clean" / Path(remote).name
         stats = filter_corpus.clean_shard(str(local), str(out), lang_prefix)
-        hf_upload(out, f"clean/{lang_prefix}/{out.name}")
         local.unlink(missing_ok=True)
-        out.unlink(missing_ok=True)
-        log_ok("filter", key, stats)
-        print(f"done {key}: {stats}", flush=True)
+        pending.append((key, out, stats))
+        print(f"filtered {key}: kept={stats['kept_docs']}", flush=True)
+        if len(pending) >= BATCH:
+            flush_batch()
+    flush_batch()
+    print("filter stage complete", flush=True)
 
 
 def stage_tokenize(lang_prefix: str) -> None:

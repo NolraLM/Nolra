@@ -22,6 +22,14 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - `hf` CLI sempat logout → re-login openfloop sukses. Fallback download langsung via `curl resolve/main`.
 - Commit `59b9f0e` di-push ke GitHub.
 
+## 2026-12-14 — Kaggle tokenizer + batch upload
+
+- **Masalah 1: HF commit rate limit** (128 commit/jam) kepentok karena upload per-shard → downloader & build filter dirombak jadi **batch upload** (1 commit per 16–24 shard, folder upload). Semua worker dihentikan sementara sampai limit reset.
+- **Masalah 2: tokenizer OOM** di server (`oom_kill: 4`, cgroup RAM limit 5,9GB) → pindah latihan tokenizer ke **Kaggle CPU** (RAM 30GB) sesuai arahan user.
+- Kaggle API jalan via `KAGGLE_API_TOKEN` (`~/.kaggle/access_token`, user openfloop). CLI `kaggle 2.2.5` via `uv tool install kaggle --with six`.
+- Kernel pertama gagal: **internet di Kaggle kernel tidak aktif** (perlu verifikasi HP) → solusi tanpa internet: 4 shard bersih (~550MB) di-upload sebagai dataset privat Kaggle `openfloop/nolra-sample-clean`, kernel baca dari `/kaggle/input`.
+- Kernel v2 (`nolra-tokenizer`, script) di-push dan berjalan. Output `nolra_bpe.json` akan di-download lewat `kaggle kernels output`.
+
 ## Progres
 
 - [x] Recon sumber data
