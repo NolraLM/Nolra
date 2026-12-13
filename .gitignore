@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+corpus_stage/
+/workspace/Nolra/corpus_stage
+uv.lock

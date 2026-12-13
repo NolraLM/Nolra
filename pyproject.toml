@@ -1,0 +1,14 @@
+[project]
+name = "nolra"
+version = "0.1.0"
+description = "Nolra corpus pipeline: download, filter, decontam, tokenize"
+requires-python = ">=3.11"
+dependencies = [
+    "polars>=1.0",
+    "pyarrow>=18",
+    "tokenizers>=0.20",
+    "numpy>=2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.7"]
