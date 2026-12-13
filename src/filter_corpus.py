@@ -95,6 +95,7 @@ def clean_shard(in_path: str, out_path: str, target_lang: str, batch: int = 50_0
         kept.extend(new_texts)
 
     out = pl.DataFrame({"text": kept}, schema={"text": pl.String})
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     out.write_parquet(out_path)
     n_words = out["text"].str.split(" ").list.len().sum()
     stats = {

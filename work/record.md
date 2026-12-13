@@ -12,16 +12,25 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - Struktur repo GitHub init & push (`src/`, `corpus/`, `configs/`, `work/`).
 - **Kendala disk:** server cuma 43GB free → pipeline harus batch (download → upload → hapus lokal).
 
+## 2026-12-13 — Filter pipeline & tokenizer (sesi 2, autopilot)
+
+- **`src/filter_corpus.py`** selesai & diuji: gate bahasa (`lang.list.get(0) == target`, `prob > 0.85`), regex spam (slot/judi/togel/casino/porn/gacor/bandar/...), min 40 kata, alpha ratio ≥ 0.7, **dedup exact global** via sqlite (hash blake2b 64-bit, `INSERT OR IGNORE`), dan mekanisme **decontam** (hash dokumen eval diregistrasi ke DB dedup → dok eval + duplikat exact-nya tidak pernah masuk training).
+- Hasil tes di 2 shard ID asli: 85k→72,4k docs (shard 0, 21,5s) dan 76,8k docs/53,3 juta kata (shard 16, 39,2s). Spam judi benar-benar terbuang.
+- **Tests: 7 pytest hijau** (spam, bahasa, pendek, dup exact, decontam-eval, tokenize roundtrip, dtype). **Ruff bersih.** Semua bug awal ditemukan lewat test: dtype Null saat output kosong, dup dalam batch sama, overflow int64 sqlite, `lang` ternyata list.
+- **CI/CD**: `.github/workflows/ci.yml` — `uv sync` → `ruff check` → `pytest` di setiap push/PR.
+- **Bug runner download ditemukan**: `run_download.sh` lama pakai `corpus_stage` sebagai tmp dan cleanup-nya menghapus log-nya sendiri. Diperbaiki: tmp per-worker di `/tmp/nolra_dl_<worker>`, 3 worker paralel (id1, id2, en), resume tetap lewat manifest `raw_download_log.jsonl`.
+- `hf` CLI sempat logout → re-login openfloop sukses. Fallback download langsung via `curl resolve/main`.
+- Commit `59b9f0e` di-push ke GitHub.
+
 ## Progres
 
 - [x] Recon sumber data
 - [x] Repo HF dibuat
 - [x] `src/download_corpus.py` (downloader → mirror ke nolra-raw)
-- [ ] Download batch pertama + verifikasi end-to-end
-- [ ] Filter (polars streaming)
-- [ ] Decontam
+- [x] Filter + dedup + decontam mechanism + tests hijau
+- [x] CI/CD (GitHub Actions: ruff + pytest)
+- [ ] Download batch verifikasi (3 worker paralel jalan, 29+ shard done)
 - [ ] Tokenizer training + tokenisasi
 - [ ] Shard final → openfloop/nolra-corpus
 - [ ] Manifest + statistik final
-- [ ] CI/CD
 - [ ] Laporan PDF
