@@ -80,7 +80,7 @@ def raw_keys(lang_prefix: str) -> list[str]:
                 continue
             if e.get("status") == "ok" and e.get("shard", "").startswith(lang_prefix):
                 keys.append(e["shard"])
-    return keys
+    return list(dict.fromkeys(keys))
 
 
 def stage_filter(limit: int | None, lang_prefix: str) -> None:
@@ -119,7 +119,9 @@ def stage_filter(limit: int | None, lang_prefix: str) -> None:
     for key in todo:
         remote = f"{key}.parquet" if not key.endswith(".parquet") else key
         local = hf_download(remote, WORK / "raw")
-        out = WORK / "clean" / lang_prefix / Path(remote).name
+        # per-source-dir layout: clean/<dir>/<file> — dirs reuse identical basenames
+        shard_dir = Path(remote).parts[0]
+        out = WORK / "clean" / shard_dir / Path(remote).name
         stats = filter_corpus.clean_shard(str(local), str(out), lang_prefix)
         local.unlink(missing_ok=True)
         pending.append((key, out, stats))
@@ -159,7 +161,7 @@ def stage_tokenize(lang_prefix: str) -> None:
                 continue
             if e.get("stage") == "filter" and e.get("status") == "ok" and lang_prefix in e.get("key", ""):
                 keys.append(e["key"])
-    todo = [k for k in keys if not done("tokenize", k)]
+    todo = list(dict.fromkeys(k for k in keys if not done("tokenize", k)))
     print(f"tokenize stage: {len(keys)} cleaned shards, {len(todo)} todo", flush=True)
 
     TOKENS_PER_SHARD = 64_000_000
@@ -199,7 +201,7 @@ def stage_tokenize(lang_prefix: str) -> None:
         print(f"uploaded {len(files)} token shard(s)", flush=True)
 
     for key in todo:
-        local = hf_download(f"clean/{lang_prefix}/{key}.parquet", WORK / "clean")
+        local = hf_download(f"clean/{Path(key).parts[0]}/{Path(key).name}.parquet", WORK / "clean")
         texts = pl.scan_parquet(local).select("text").collect(engine="streaming")["text"].to_list()
         # skip eval docs (decontam) by exact hash
         texts = [
