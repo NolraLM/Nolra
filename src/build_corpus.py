@@ -62,7 +62,14 @@ def hf_download(path_in_repo: str, dest_dir: Path, retries: int = 4) -> Path:
             check=False,
         )
         if r.returncode == 0 and dest.exists() and dest.stat().st_size > 10_000_000:
-            return dest
+            # validate parquet integrity (truncated downloads can pass size check)
+            try:
+                import polars as pl
+
+                pl.scan_parquet(dest).select(pl.len()).collect()
+                return dest
+            except Exception:  # noqa: BLE001 - any read error means corrupt file
+                dest.unlink(missing_ok=True)
         dest.unlink(missing_ok=True)
         time.sleep(5 * (attempt + 1))
     raise RuntimeError(f"download failed after {retries} tries: {path_in_repo}")
@@ -208,7 +215,7 @@ def stage_tokenize(lang_prefix: str) -> None:
         print(f"uploaded {len(files)} token shard(s)", flush=True)
 
     for key in todo:
-        local = hf_download(f"clean/{Path(key).parts[0]}/{Path(key).name}.parquet", WORK / "clean")
+        local = hf_download(f"clean/{Path(key).parts[0]}/{Path(key).name}", WORK / "clean")
         texts = pl.scan_parquet(local).select("text").collect(engine="streaming")["text"].to_list()
         # skip eval docs (decontam) by exact hash
         texts = [

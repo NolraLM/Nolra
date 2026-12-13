@@ -78,3 +78,14 @@
 {"stage": "filter", "key": "ind_Latn_1/train-00039-of-00140.parquet", "status": "ok", "stats": {"in_path": "/workspace/Nolra/corpus_stage/build/raw/train-00039-of-00140.parquet", "lang_rows": 76136, "kept_docs": 27710, "kept_words": 19819881, "dropped_short": 0, "dropped_alpha": 7, "dropped_dup": 48419, "secs": 33.2}}
 {"stage": "filter", "key": "ind_Latn_2/train-00038-of-00283.parquet", "status": "ok", "stats": {"in_path": "/workspace/Nolra/corpus_stage/build/raw/train-00038-of-00283.parquet", "lang_rows": 106502, "kept_docs": 103975, "kept_words": 50641800, "dropped_short": 0, "dropped_alpha": 3, "dropped_dup": 2524, "secs": 38.8}}
 {"stage": "filter", "key": "ind_Latn_1/train-00040-of-00140.parquet", "status": "ok", "stats": {"in_path": "/workspace/Nolra/corpus_stage/build/raw/train-00040-of-00140.parquet", "lang_rows": 76233, "kept_docs": 28461, "kept_words": 19224848, "dropped_short": 0, "dropped_alpha": 4, "dropped_dup": 47768, "secs": 30.1}}
+{"stage": "filter", "key": "ind_Latn_1/train-00041-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76078, "kept_words": 56304898, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00042-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76078, "kept_words": 56532237, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00043-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76168, "kept_words": 56910765, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00044-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76230, "kept_words": 56909681, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00045-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76298, "kept_words": 55791847, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00046-of-00140.parquet", "status": "ok", "stats": {"kept_docs": 76457, "kept_words": 57030993, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_2/train-00039-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 105794, "kept_words": 52457269, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_2/train-00040-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 105840, "kept_words": 52908158, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_2/train-00041-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 105919, "kept_words": 52128725, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_2/train-00042-of-00283.parquet", "status": "ok", "stats": {"kept_docs": 106001, "kept_words": 52334390, "note": "repair run"}}
+{"stage": "filter", "key": "ind_Latn_1/train-00047-of-00140.parquet", "status": "ok", "stats": {"in_path": "/workspace/Nolra/corpus_stage/build/raw/train-00047-of-00140.parquet", "lang_rows": 76163, "kept_docs": 26219, "kept_words": 17524535, "dropped_short": 0, "dropped_alpha": 8, "dropped_dup": 49936, "secs": 29.2}}
