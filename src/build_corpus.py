@@ -16,6 +16,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -49,16 +50,22 @@ def done(stage: str, key: str) -> bool:
     return False
 
 
-def hf_download(path_in_repo: str, dest_dir: Path) -> Path:
+def hf_download(path_in_repo: str, dest_dir: Path, retries: int = 4) -> Path:
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / Path(path_in_repo).name
-    if not dest.exists() or dest.stat().st_size < 10_000_000:
-        subprocess.run(
+    for attempt in range(retries):
+        if dest.exists() and dest.stat().st_size > 10_000_000:
+            return dest
+        r = subprocess.run(
             ["curl", "-sL", "--fail", "-o", str(dest),
              f"https://huggingface.co/datasets/{RAW_REPO}/resolve/main/{path_in_repo}"],
-            check=True,
+            check=False,
         )
-    return dest
+        if r.returncode == 0 and dest.exists() and dest.stat().st_size > 10_000_000:
+            return dest
+        dest.unlink(missing_ok=True)
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"download failed after {retries} tries: {path_in_repo}")
 
 
 def hf_upload(local: Path, path_in_repo: str) -> None:
