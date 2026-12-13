@@ -34,6 +34,7 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - **Akar OOM ditemukan**: worker download lama menyimpan shard di `/tmp` (tmpfs = makan RAM 3,4GB!) → dipindah ke disk (`corpus_stage/dl_<worker>`). Filter build sekarang stabil (RSS ~850MB/shard).
 - **Temuan dedup nyata**: ada shard HPLT yang isinya duplikat penuh antar-dir (mis. `ind_Latn_1/train-00007` → 76.618 dup) — dedup global sqlite berhasil menangkapnya.
 - Temuan ukuran baru: `ind_Latn_2` = 283 shard, `eng_Latn_1` = 356 shard (bukan 140 semua dir) → pool raw lebih besar dari estimasi awal.
+- **BUG FATAL + RESET (penting buat dipelajari)**: upload clean awal pakai basename saja (`clean/train-00024.parquet`) → file `ind_Latn_1` dan `ind_Latn_2` SALING NIMPA karena nama sama; plus filter dobel (dua proses jalan bareng) bikin file kosong ter-upload. Fix: path upload sekarang `clean/<dir>/<file>`, shard `kept=0` (duplikat asli) tidak di-upload, dan proses filter dilarang jalan paralel. `clean/` di HF di-reset total, dedup DB di-reset, hash eval di-register ulang, filter diulang dari nol dengan DB bersih — hasil jauh lebih konsisten (kept 72–76k/shard).
 
 ## Progres
 

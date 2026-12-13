@@ -110,11 +110,8 @@ def stage_filter(limit: int | None, lang_prefix: str) -> None:
             if r.returncode != 0:
                 raise RuntimeError(f"batch upload failed: {r.stderr[-500:]}")
         for key, out, stats in pending:
-            if stats["kept_docs"] > 0:
-                out.unlink(missing_ok=True)
-            else:
-                # all-duplicate shard: cleaned content already covered elsewhere
-                out.unlink(missing_ok=True)
+            # zero-kept shards are true duplicates: no clean file to upload
+            out.unlink(missing_ok=True)
             log_ok("filter", key, stats)
         print(f"batch done: {len(pending)} shards ({n_upload} uploaded)", flush=True)
         pending.clear()
@@ -122,7 +119,7 @@ def stage_filter(limit: int | None, lang_prefix: str) -> None:
     for key in todo:
         remote = f"{key}.parquet" if not key.endswith(".parquet") else key
         local = hf_download(remote, WORK / "raw")
-        out = WORK / "clean" / Path(remote).name
+        out = WORK / "clean" / lang_prefix / Path(remote).name
         stats = filter_corpus.clean_shard(str(local), str(out), lang_prefix)
         local.unlink(missing_ok=True)
         pending.append((key, out, stats))
