@@ -13,6 +13,6 @@ case "$W" in
   *) echo "worker must be id1|id2|en"; exit 1 ;;
 esac
 for d in $DIRS; do
-  python3 src/download_corpus.py "$d" 0 140 /tmp/nolra_dl_$W
+  python3 src/download_corpus.py "$d" 0 140 /workspace/Nolra/corpus_stage/dl_$W
 done
 echo "WORKER_$W_COMPLETE"

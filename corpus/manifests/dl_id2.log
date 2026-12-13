@@ -22,22 +22,3 @@ skip (done) ind_Latn_2/train-00020-of-00283.parquet
 skip (done) ind_Latn_2/train-00021-of-00283.parquet
 skip (done) ind_Latn_2/train-00022-of-00283.parquet
 skip (done) ind_Latn_2/train-00023-of-00283.parquet
-Traceback (most recent call last):
-  File "/workspace/Nolra/src/download_corpus.py", line 99, in <module>
-    main()
-  File "/workspace/Nolra/src/download_corpus.py", line 95, in main
-    process_batch(shards, tmp_dir)
-  File "/workspace/Nolra/src/download_corpus.py", line 64, in process_batch
-    run(["hf", "download", "HPLT/HPLT2.0_cleaned", shard,
-  File "/workspace/Nolra/src/download_corpus.py", line 22, in run
-    raise RuntimeError(f"cmd failed: {cmd}\n{r.stdout[-500:]}\n{r.stderr[-500:]}")
-RuntimeError: cmd failed: ['hf', 'download', 'HPLT/HPLT2.0_cleaned', 'ind_Latn_2/train-00047-of-00283.parquet', '--repo-type', 'dataset', '--local-dir', '/tmp/nolra_dl_id2/batch']
-
-ce_hub/file_download.py", line 1538, in _hf_hub_download_to_local_dir
-    _download_to_tmp_and_move(
-  File "/root/.hf-cli/venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 2059, in _download_to_tmp_and_move
-    xet_get(
-  File "/root/.hf-cli/venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 590, in xet_get
-    with session.new_file_download_group(
-RuntimeError: Task error: File reconstruction error: IO Error: No space left on device (os error 28)
-

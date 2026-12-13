@@ -29,6 +29,11 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - Kaggle API jalan via `KAGGLE_API_TOKEN` (`~/.kaggle/access_token`, user openfloop). CLI `kaggle 2.2.5` via `uv tool install kaggle --with six`.
 - Kernel pertama gagal: **internet di Kaggle kernel tidak aktif** (perlu verifikasi HP) → solusi tanpa internet: 4 shard bersih (~550MB) di-upload sebagai dataset privat Kaggle `openfloop/nolra-sample-clean`, kernel baca dari `/kaggle/input`.
 - Kernel v2 (`nolra-tokenizer`, script) di-push dan berjalan. Output `nolra_bpe.json` akan di-download lewat `kaggle kernels output`.
+- **Tokenizer BPE 32k BERHASIL dilatih di Kaggle** (4 shard bersih, ~120k docs) → `nolra_bpe.json` (2,2MB), vocab 32768, tokenisasi Indonesia sehat (contoh: `' bre'`, `' bahasa '`, `'Indonesia '` jadi satu token). Di-upload ke `openfloop/nolra-corpus/tokenizer/`.
+- **Eval set + decontam**: `src/make_eval.py` — 3.000 dokumen di-sample jadi eval set (`eval/eval_ind.parquet` di nolra-corpus), 3.000 hash didaftarkan ke dedup DB + `corpus/manifests/eval_hashes.json`; tahap tokenize otomatis skip dokumen yang hash-nya ada di eval set.
+- **Akar OOM ditemukan**: worker download lama menyimpan shard di `/tmp` (tmpfs = makan RAM 3,4GB!) → dipindah ke disk (`corpus_stage/dl_<worker>`). Filter build sekarang stabil (RSS ~850MB/shard).
+- **Temuan dedup nyata**: ada shard HPLT yang isinya duplikat penuh antar-dir (mis. `ind_Latn_1/train-00007` → 76.618 dup) — dedup global sqlite berhasil menangkapnya.
+- Temuan ukuran baru: `ind_Latn_2` = 283 shard, `eng_Latn_1` = 356 shard (bukan 140 semua dir) → pool raw lebih besar dari estimasi awal.
 
 ## Progres
 
