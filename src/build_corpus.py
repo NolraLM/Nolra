@@ -216,22 +216,23 @@ def stage_tokenize(lang_prefix: str) -> None:
 
     for key in todo:
         local = hf_download(f"clean/{Path(key).parts[0]}/{Path(key).name}", WORK / "clean")
-        texts = pl.scan_parquet(local).select("text").collect(engine="streaming")["text"].to_list()
-        # skip eval docs (decontam) by exact hash
-        texts = [
-            t for t in texts
-            if int.from_bytes(hashlib.blake2b(t.encode("utf-8"), digest_size=8).digest(), "big", signed=True)
-            not in eval_hashes
-        ]
-        encs = tok.encode_batch_fast(texts)
-        for e in encs:
-            n = len(e.ids) + 1
-            if pos + n > TOKENS_PER_SHARD:
-                flush(full=True)
-            arr[pos:pos + n - 1] = e.ids
-            arr[pos + n - 1] = eot
-            pos += n
-            total_tokens += n
+        df = pl.scan_parquet(local).select("text").collect(engine="streaming")
+        # encode in chunks to bound memory; skip eval docs (decontam) by hash
+        CHUNK = 10_000
+        for chunk in df.iter_slices(CHUNK):
+            texts = [
+                t for t in chunk["text"]
+                if int.from_bytes(hashlib.blake2b(t.encode("utf-8"), digest_size=8).digest(), "big", signed=True)
+                not in eval_hashes
+            ]
+            for e in tok.encode_batch_fast(texts):
+                n = len(e.ids) + 1
+                if pos + n > TOKENS_PER_SHARD:
+                    flush(full=True)
+                arr[pos:pos + n - 1] = e.ids
+                arr[pos + n - 1] = eot
+                pos += n
+                total_tokens += n
         local.unlink(missing_ok=True)
         log_ok("tokenize", key)
         print(f"tokenized {key} (total {total_tokens:,})", flush=True)
