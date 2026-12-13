@@ -160,3 +160,27 @@
 {"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00059-of-00140.parquet", "status": "error: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id1/ind_Latn_1/train-00059-of-00140.parquet', 'ind_Latn_1/train-00059-of-00140.parquet', '--repo-type', 'dataset', '--quiet']\n\needed the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.\n"}
 {"source_dir": "eng_Latn_1", "shard": "eng_Latn_1/train-00048-of-00356.parquet", "status": "error: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_en/eng_Latn_1/train-00048-of-00356.parquet', 'eng_Latn_1/train-00048-of-00356.parquet', '--repo-type', 'dataset', '--quiet']\n\needed the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.\n"}
 {"source_dir": "ind_Latn_2", "shard": "ind_Latn_2/train-00052-of-00283.parquet", "status": "error: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00052-of-00283.parquet', 'ind_Latn_2/train-00052-of-00283.parquet', '--repo-type', 'dataset', '--quiet']\n\needed the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.\n"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00024-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00025-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00026-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00027-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00028-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00029-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00030-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00031-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00032-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00033-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00034-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00035-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00036-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00037-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00038-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00039-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00040-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00041-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00042-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00043-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00044-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00045-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00046-of-00140.parquet", "status": "ok"}
+{"source_dir": "ind_Latn_1", "shard": "ind_Latn_1/train-00047-of-00140.parquet", "status": "ok"}

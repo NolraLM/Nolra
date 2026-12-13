@@ -5,7 +5,6 @@ Batch processing: download shard -> upload to HF -> delete local -> log manifest
 Designed for small disk (43GB) and 7GB RAM. Bandwidth-bound, safe to run long.
 """
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path

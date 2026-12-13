@@ -134,11 +134,25 @@ def stage_filter(limit: int | None, lang_prefix: str) -> None:
 
 
 def stage_tokenize(lang_prefix: str) -> None:
+    """Tokenize cleaned shards -> packed .npy streams (64M tokens each),
+    skipping eval-set hashes (decontam). Uploads in folder batches."""
+    import hashlib
+
+    import numpy as np
+    import polars as pl
     from tokenizers import Tokenizer
 
     tok_path = REPO / "tokenizer/nolra_bpe.json"
     tok = Tokenizer.from_file(str(tok_path))
-    # iterate cleaned shard keys from build log
+    eot = tok.get_vocab()["</s>"]
+
+    eval_hashes: set[int] = set()
+    eval_file = REPO / "corpus/manifests/eval_hashes.json"
+    if eval_file.exists():
+        with open(eval_file) as fh:
+            eval_hashes = set(json.load(fh))
+    print(f"decontam: {len(eval_hashes)} eval hashes loaded", flush=True)
+
     keys = []
     with open(BUILD_LOG) as f:
         for line in f:
@@ -148,45 +162,68 @@ def stage_tokenize(lang_prefix: str) -> None:
                 continue
             if e.get("stage") == "filter" and e.get("status") == "ok" and lang_prefix in e.get("key", ""):
                 keys.append(e["key"])
-    print(f"tokenize stage: {len(keys)} cleaned shards", flush=True)
-    # download cleaned shards, encode, pack
-    buffer: list[list[int]] = []
-    buffer_len = 0
-    shard_idx = sum(
-        1 for k in raw_keys("tokens/")  # placeholder count of existing token files
-    ) if False else 0
-    for key in keys:
+    todo = [k for k in keys if not done("tokenize", k)]
+    print(f"tokenize stage: {len(keys)} cleaned shards, {len(todo)} todo", flush=True)
+
+    TOKENS_PER_SHARD = 64_000_000
+    UPLOAD_BATCH = 16
+    arr = np.empty(TOKENS_PER_SHARD, dtype=np.uint32)
+    pos = 0
+    shard_idx = 0
+    total_tokens = 0
+    pending: list[Path] = []
+
+    def flush(full: bool) -> None:
+        nonlocal arr, pos, shard_idx, pending
+        if pos == 0:
+            return
+        out = WORK / f"tokens_{lang_prefix}_{shard_idx:05d}.npy"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if full:
+            arr.tofile(out)
+        else:
+            arr[:pos].tofile(out)
+        shard_idx += 1
+        pos = 0
+        pending.append(out)
+        if len(pending) >= UPLOAD_BATCH or not full:
+            _upload_tokens(pending, lang_prefix)
+            pending = []
+
+    def _upload_tokens(files: list[Path], _lp: str) -> None:
+        r = subprocess.run(
+            ["hf", "upload", CLEAN_REPO, str(WORK), "tokens", "--repo-type", "dataset", "--quiet"],
+            check=False, capture_output=True, text=True,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(f"token upload failed: {r.stderr[-500:]}")
+        for f_ in files:
+            f_.unlink(missing_ok=True)
+        print(f"uploaded {len(files)} token shard(s)", flush=True)
+
+    for key in todo:
         local = hf_download(f"clean/{lang_prefix}/{key}.parquet", WORK / "clean")
-        import polars as pl
-
         texts = pl.scan_parquet(local).select("text").collect(engine="streaming")["text"].to_list()
-        for e in tok.encode_batch_fast(texts):
-            ids = e.ids
-            buffer.append(ids)
-            buffer.append([tok.get_vocab()["</s>"]])
-            buffer_len += len(ids) + 1
-            if buffer_len >= 64_000_000:
-                import numpy as np
-
-                flat = np.fromiter((i for ids_ in buffer for i in ids_), dtype=np.uint32, count=buffer_len)
-                out = WORK / f"tokens_{lang_prefix}_{shard_idx:05d}.npy"
-                flat.tofile(out)
-                hf_upload(out, f"tokens/{out.name}")
-                out.unlink(missing_ok=True)
-                shard_idx += 1
-                buffer = []
-                buffer_len = 0
+        # skip eval docs (decontam) by exact hash
+        texts = [
+            t for t in texts
+            if int.from_bytes(hashlib.blake2b(t.encode("utf-8"), digest_size=8).digest(), "big", signed=True)
+            not in eval_hashes
+        ]
+        encs = tok.encode_batch_fast(texts)
+        for e in encs:
+            n = len(e.ids) + 1
+            if pos + n > TOKENS_PER_SHARD:
+                flush(full=True)
+            arr[pos:pos + n - 1] = e.ids
+            arr[pos + n - 1] = eot
+            pos += n
+            total_tokens += n
         local.unlink(missing_ok=True)
         log_ok("tokenize", key)
-    if buffer:
-        import numpy as np
-
-        flat = np.fromiter((i for ids_ in buffer for i in ids_), dtype=np.uint32, count=buffer_len)
-        out = WORK / f"tokens_{lang_prefix}_{shard_idx:05d}.npy"
-        flat.tofile(out)
-        hf_upload(out, f"tokens/{out.name}")
-        out.unlink(missing_ok=True)
-    print("tokenize stage complete", flush=True)
+        print(f"tokenized {key} (total {total_tokens:,})", flush=True)
+    flush(full=False)
+    print(f"tokenize stage complete: {total_tokens:,} tokens, {shard_idx} files", flush=True)
 
 
 def main() -> None:

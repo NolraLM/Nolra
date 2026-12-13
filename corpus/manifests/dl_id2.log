@@ -1,94 +1,43 @@
-[1/140] ind_Latn_2/train-00000-of-00283.parquet
-[2/140] ind_Latn_2/train-00001-of-00283.parquet
-[3/140] ind_Latn_2/train-00002-of-00283.parquet
-[4/140] ind_Latn_2/train-00003-of-00283.parquet
-[5/140] ind_Latn_2/train-00004-of-00283.parquet
-[6/140] ind_Latn_2/train-00005-of-00283.parquet
-[7/140] ind_Latn_2/train-00006-of-00283.parquet
-[8/140] ind_Latn_2/train-00007-of-00283.parquet
-[9/140] ind_Latn_2/train-00008-of-00283.parquet
-[10/140] ind_Latn_2/train-00009-of-00283.parquet
-[11/140] ind_Latn_2/train-00010-of-00283.parquet
-[12/140] ind_Latn_2/train-00011-of-00283.parquet
-[13/140] ind_Latn_2/train-00012-of-00283.parquet
-[14/140] ind_Latn_2/train-00013-of-00283.parquet
-[15/140] ind_Latn_2/train-00014-of-00283.parquet
-[16/140] ind_Latn_2/train-00015-of-00283.parquet
-[17/140] ind_Latn_2/train-00016-of-00283.parquet
-[18/140] ind_Latn_2/train-00017-of-00283.parquet
-[19/140] ind_Latn_2/train-00018-of-00283.parquet
-[20/140] ind_Latn_2/train-00019-of-00283.parquet
-[21/140] ind_Latn_2/train-00020-of-00283.parquet
-[22/140] ind_Latn_2/train-00021-of-00283.parquet
-[23/140] ind_Latn_2/train-00022-of-00283.parquet
-[24/140] ind_Latn_2/train-00023-of-00283.parquet
-[25/140] ind_Latn_2/train-00024-of-00283.parquet
-[26/140] ind_Latn_2/train-00025-of-00283.parquet
-[27/140] ind_Latn_2/train-00026-of-00283.parquet
-[28/140] ind_Latn_2/train-00027-of-00283.parquet
-[29/140] ind_Latn_2/train-00028-of-00283.parquet
-[30/140] ind_Latn_2/train-00029-of-00283.parquet
-[31/140] ind_Latn_2/train-00030-of-00283.parquet
-[32/140] ind_Latn_2/train-00031-of-00283.parquet
-[33/140] ind_Latn_2/train-00032-of-00283.parquet
-[34/140] ind_Latn_2/train-00033-of-00283.parquet
-[35/140] ind_Latn_2/train-00034-of-00283.parquet
-[36/140] ind_Latn_2/train-00035-of-00283.parquet
-[37/140] ind_Latn_2/train-00036-of-00283.parquet
-[38/140] ind_Latn_2/train-00037-of-00283.parquet
-[39/140] ind_Latn_2/train-00038-of-00283.parquet
-[40/140] ind_Latn_2/train-00039-of-00283.parquet
-[41/140] ind_Latn_2/train-00040-of-00283.parquet
-[42/140] ind_Latn_2/train-00041-of-00283.parquet
-[43/140] ind_Latn_2/train-00042-of-00283.parquet
-[44/140] ind_Latn_2/train-00043-of-00283.parquet
-FAIL ind_Latn_2/train-00043-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00043-of-00283.parquet', 'ind_Latn_2/train-00043-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
+skip (done) ind_Latn_2/train-00000-of-00283.parquet
+skip (done) ind_Latn_2/train-00001-of-00283.parquet
+skip (done) ind_Latn_2/train-00002-of-00283.parquet
+skip (done) ind_Latn_2/train-00003-of-00283.parquet
+skip (done) ind_Latn_2/train-00004-of-00283.parquet
+skip (done) ind_Latn_2/train-00005-of-00283.parquet
+skip (done) ind_Latn_2/train-00006-of-00283.parquet
+skip (done) ind_Latn_2/train-00007-of-00283.parquet
+skip (done) ind_Latn_2/train-00008-of-00283.parquet
+skip (done) ind_Latn_2/train-00009-of-00283.parquet
+skip (done) ind_Latn_2/train-00010-of-00283.parquet
+skip (done) ind_Latn_2/train-00011-of-00283.parquet
+skip (done) ind_Latn_2/train-00012-of-00283.parquet
+skip (done) ind_Latn_2/train-00013-of-00283.parquet
+skip (done) ind_Latn_2/train-00014-of-00283.parquet
+skip (done) ind_Latn_2/train-00015-of-00283.parquet
+skip (done) ind_Latn_2/train-00016-of-00283.parquet
+skip (done) ind_Latn_2/train-00017-of-00283.parquet
+skip (done) ind_Latn_2/train-00018-of-00283.parquet
+skip (done) ind_Latn_2/train-00019-of-00283.parquet
+skip (done) ind_Latn_2/train-00020-of-00283.parquet
+skip (done) ind_Latn_2/train-00021-of-00283.parquet
+skip (done) ind_Latn_2/train-00022-of-00283.parquet
+skip (done) ind_Latn_2/train-00023-of-00283.parquet
+Traceback (most recent call last):
+  File "/workspace/Nolra/src/download_corpus.py", line 99, in <module>
+    main()
+  File "/workspace/Nolra/src/download_corpus.py", line 95, in main
+    process_batch(shards, tmp_dir)
+  File "/workspace/Nolra/src/download_corpus.py", line 64, in process_batch
+    run(["hf", "download", "HPLT/HPLT2.0_cleaned", shard,
+  File "/workspace/Nolra/src/download_corpus.py", line 22, in run
+    raise RuntimeError(f"cmd failed: {cmd}\n{r.stdout[-500:]}\n{r.stderr[-500:]}")
+RuntimeError: cmd failed: ['hf', 'download', 'HPLT/HPLT2.0_cleaned', 'ind_Latn_2/train-00047-of-00283.parquet', '--repo-type', 'dataset', '--local-dir', '/tmp/nolra_dl_id2/batch']
 
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
+ce_hub/file_download.py", line 1538, in _hf_hub_download_to_local_dir
+    _download_to_tmp_and_move(
+  File "/root/.hf-cli/venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 2059, in _download_to_tmp_and_move
+    xet_get(
+  File "/root/.hf-cli/venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 590, in xet_get
+    with session.new_file_download_group(
+RuntimeError: Task error: File reconstruction error: IO Error: No space left on device (os error 28)
 
-[45/140] ind_Latn_2/train-00044-of-00283.parquet
-FAIL ind_Latn_2/train-00044-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00044-of-00283.parquet', 'ind_Latn_2/train-00044-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[46/140] ind_Latn_2/train-00045-of-00283.parquet
-FAIL ind_Latn_2/train-00045-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00045-of-00283.parquet', 'ind_Latn_2/train-00045-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[47/140] ind_Latn_2/train-00046-of-00283.parquet
-FAIL ind_Latn_2/train-00046-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00046-of-00283.parquet', 'ind_Latn_2/train-00046-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[48/140] ind_Latn_2/train-00047-of-00283.parquet
-FAIL ind_Latn_2/train-00047-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00047-of-00283.parquet', 'ind_Latn_2/train-00047-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[49/140] ind_Latn_2/train-00048-of-00283.parquet
-FAIL ind_Latn_2/train-00048-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00048-of-00283.parquet', 'ind_Latn_2/train-00048-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[50/140] ind_Latn_2/train-00049-of-00283.parquet
-FAIL ind_Latn_2/train-00049-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00049-of-00283.parquet', 'ind_Latn_2/train-00049-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[51/140] ind_Latn_2/train-00050-of-00283.parquet
-FAIL ind_Latn_2/train-00050-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00050-of-00283.parquet', 'ind_Latn_2/train-00050-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[52/140] ind_Latn_2/train-00051-of-00283.parquet
-FAIL ind_Latn_2/train-00051-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00051-of-00283.parquet', 'ind_Latn_2/train-00051-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[53/140] ind_Latn_2/train-00052-of-00283.parquet
-FAIL ind_Latn_2/train-00052-of-00283.parquet: cmd failed: ['hf', 'upload', 'openfloop/nolra-raw', '/tmp/nolra_dl_id2/ind_Latn_2/train-00052-of-00283.parquet', 'ind_Latn_2/train-00052-of-00283.parquet', '--repo-type', 'dataset', '--quiet']
-
-eeded the rate limit for repository commit creation (128 per hour). You can retry this action in about 1 hour. To reduce the number of commits, you can upload entire folders at once using the Hub Python library: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder or for large folders: https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-large-folder. To increase your rate limit for this action, you can upgrade to a paid plan at https://huggingface.co/pricing.
-
-[54/140] ind_Latn_2/train-00053-of-00283.parquet
