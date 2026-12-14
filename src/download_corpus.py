@@ -5,6 +5,7 @@ Batch processing: download shard -> upload to HF -> delete local -> log manifest
 Designed for small disk (43GB) and 7GB RAM. Bandwidth-bound, safe to run long.
 """
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -66,12 +67,11 @@ def process_batch(shards: list[str], tmp_dir: str, batch_size: int = 24) -> None
         local_files = [p for p in stage.rglob("*.parquet")]
         if len(local_files) < len(todo):
             raise RuntimeError(f"missing downloads: {len(local_files)}/{len(todo)}")
-        # drop hf download cache so only parquet files are committed
+        # drop hf download cache so only parquet files are committed;
+        # remove the WHOLE dir or hf's next download resume breaks
         cache = stage / ".cache"
         if cache.exists():
-            for f_ in cache.rglob("*"):
-                if f_.is_file():
-                    f_.unlink()
+            shutil.rmtree(cache, ignore_errors=True)
         # single folder upload = 1 commit for up to `batch_size` shards
         first = P(chunk[0]).parts[0]
         # stage already mirrors repo layout: stage/<source_dir>/<file> -> upload at root

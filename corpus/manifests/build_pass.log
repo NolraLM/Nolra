@@ -21,3 +21,6 @@ filtered eng_Latn_1/train-00009-of-00356.parquet: kept=99266
 filtered eng_Latn_1/train-00010-of-00356.parquet: kept=98301
 filtered eng_Latn_1/train-00011-of-00356.parquet: kept=100030
 filtered eng_Latn_1/train-00012-of-00356.parquet: kept=100871
+=== PASS START 2026-12-14T17:24:10Z ===
+--- filter ind_Latn ---
+filter stage: 192 raw shards, 101 todo
