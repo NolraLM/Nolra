@@ -9,3 +9,15 @@ tokenize stage complete: 0 tokens, 0 files
 --- filter eng_Latn ---
 filter stage: 39 raw shards, 39 todo
 filtered eng_Latn_1/train-00000-of-00356.parquet: kept=98038
+filtered eng_Latn_1/train-00001-of-00356.parquet: kept=92626
+filtered eng_Latn_1/train-00002-of-00356.parquet: kept=100255
+filtered eng_Latn_1/train-00003-of-00356.parquet: kept=99468
+filtered eng_Latn_1/train-00004-of-00356.parquet: kept=98662
+filtered eng_Latn_1/train-00005-of-00356.parquet: kept=100543
+filtered eng_Latn_1/train-00006-of-00356.parquet: kept=100108
+filtered eng_Latn_1/train-00007-of-00356.parquet: kept=100387
+filtered eng_Latn_1/train-00008-of-00356.parquet: kept=99433
+filtered eng_Latn_1/train-00009-of-00356.parquet: kept=99266
+filtered eng_Latn_1/train-00010-of-00356.parquet: kept=98301
+filtered eng_Latn_1/train-00011-of-00356.parquet: kept=100030
+filtered eng_Latn_1/train-00012-of-00356.parquet: kept=100871

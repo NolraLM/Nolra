@@ -7,6 +7,7 @@ Designed for small disk (43GB) and 7GB RAM. Bandwidth-bound, safe to run long.
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO_RAW = "openfloop/nolra-raw"
@@ -74,7 +75,19 @@ def process_batch(shards: list[str], tmp_dir: str, batch_size: int = 24) -> None
         # single folder upload = 1 commit for up to `batch_size` shards
         first = P(chunk[0]).parts[0]
         # stage already mirrors repo layout: stage/<source_dir>/<file> -> upload at root
-        run(["hf", "upload", REPO_RAW, str(stage), ".", "--repo-type", "dataset", "--quiet"])
+        uploaded = False
+        for attempt in range(5):
+            up = subprocess.run(
+                ["hf", "upload", REPO_RAW, str(stage), ".", "--repo-type", "dataset", "--quiet"],
+                check=False, capture_output=True, text=True,
+            )
+            if up.returncode == 0:
+                uploaded = True
+                break
+            print(f"upload attempt {attempt + 1} failed: {up.stderr[-200:]}", flush=True)
+            time.sleep(120 * (attempt + 1))
+        if not uploaded:
+            raise RuntimeError(f"batch upload failed after retries: {chunk[0]}..{chunk[-1]}")
         for shard in chunk:
             with open(MANIFEST, "a") as f:
                 f.write(json.dumps({"source_dir": first, "shard": shard, "status": "ok"}) + "\n")
