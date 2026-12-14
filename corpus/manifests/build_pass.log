@@ -1,0 +1,10 @@
+=== PASS START 2026-12-14T02:19:47Z ===
+--- filter ind_Latn ---
+filter stage: 91 raw shards, 0 todo
+filter stage complete
+--- tokenize ind_Latn ---
+decontam: 3000 eval hashes loaded
+tokenize stage: 91 cleaned shards, 0 todo
+tokenize stage complete: 0 tokens, 0 files
+--- filter eng_Latn ---
+filter stage: 39 raw shards, 39 todo
