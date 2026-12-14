@@ -36,6 +36,12 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - Temuan ukuran baru: `ind_Latn_2` = 283 shard, `eng_Latn_1` = 356 shard (bukan 140 semua dir) → pool raw lebih besar dari estimasi awal.
 - **BUG FATAL + RESET (penting buat dipelajari)**: upload clean awal pakai basename saja (`clean/train-00024.parquet`) → file `ind_Latn_1` dan `ind_Latn_2` SALING NIMPA karena nama sama; plus filter dobel (dua proses jalan bareng) bikin file kosong ter-upload. Fix: path upload sekarang `clean/<dir>/<file>`, shard `kept=0` (duplikat asli) tidak di-upload, dan proses filter dilarang jalan paralel. `clean/` di HF di-reset total, dedup DB di-reset, hash eval di-register ulang, filter diulang dari nol dengan DB bersih — hasil jauh lebih konsisten (kept 72–76k/shard).
 
+- Run ketiga filter (DB bersih, 91 unique keys): sukses penuh — 91 shard bersih = **7.753.493 docs / 4.419.136.070 kata**, layout `clean/<dir>/<file>` benar, zero data loss.
+- **Tokenize ID tahap 1 KELAR: 6.317.093.780 token** (±50 jt token/shard ≈ 1,43 token/kata) → 99 file `.npy` uint32 à 64 jt token, di-upload ke `openfloop/nolra-corpus/tokens/` dengan batch folder.
+- Bug yang ditembak di jalur tokenize: (1) `hf_download` selalu download dari repo RAW → file clean 404 (fix: pilih repo berdasarkan prefix path); (2) download parquet kepotong lolos cek ukuran (fix: validasi baca parquet); (3) encode full-shard OOM (fix: chunk 10k docs); (4) path tokenize dobel `.parquet.parquet`.
+- Repair 10 shard yang output-nya hilang karena crash (41–46 `ind_Latn_1`, 39–42 `ind_Latn_2`) — di-filter ulang dengan DB sementara, di-upload ulang, stats dicatat.
+- Ekstrapolasi pool: 91 raw shard → 6,3B token; target 50B raw ≈ ±720 shard. Pool ID penuh (ind_1..4 ≈ 700+ shard) + EN (8 dir × 300+) akan melebihi target.
+
 ## Progres
 
 - [x] Recon sumber data
