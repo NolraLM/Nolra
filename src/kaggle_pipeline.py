@@ -31,7 +31,7 @@ KERNEL = f"{KAGGLE_USER}/nolra-builder"
 RAW_REPO = "openfloop/nolra-raw"
 CLEAN_REPO = "openfloop/nolra-corpus"
 STATE_DIR = Path("/tmp/nolra_state")
-OUT_DIR = Path("/tmp/nolra_kout")
+OUT_DIR = Path("/workspace/Nolra/corpus_stage/kout")
 MAX_MINUTES = 12 * 60
 
 KERNEL_SCRIPT = '''# Nolra builder: filter + tokenize raw shards (input: nolra-state dataset)
@@ -40,6 +40,14 @@ from pathlib import Path
 
 import polars as pl
 from tokenizers import Tokenizer
+
+import subprocess as sp
+sp.run(["pip", "install", "-q", "huggingface_hub", "polars", "tokenizers"], check=False)
+
+from kaggle_secrets import UserSecretsClient
+HF_TOKEN = UserSecretsClient().get_secret("HF_TOKEN")
+from huggingface_hub import HfApi
+api = HfApi(token=HF_TOKEN)
 
 IN = "/kaggle/input/nolra-state"
 WORK = Path("/kaggle/working")
@@ -116,6 +124,9 @@ for shard in shard_list:
         results.append({"key": shard, "error": repr(e)[:300]})
 
 con.commit(); con.close()
+api.upload_folder(folder_path=str(shards_out), repo_id="openfloop/nolra-corpus",
+                  repo_type="dataset", path_in_repo="tokens", commit_message="tokens from kaggle run")
+shutil.rmtree(shards_out)
 json.dump(results, open(WORK / "results.json", "w"))
 json.dump(shard_list, open(WORK / "processed.json", "w"))
 print("BUILDER_DONE", flush=True)
@@ -127,6 +138,23 @@ def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     if check and r.returncode != 0:
         raise RuntimeError(f"kaggle {' '.join(args[:3])} failed: {r.stderr[-500:]}")
     return r
+
+
+NPY_GB = {"eng": 0.9, "ind": 0.2}
+BUDGET_GB = 15.0
+
+def pick_shards(todo: list[str], max_shards: int) -> list[str]:
+    budget = BUDGET_GB
+    picked = []
+    for k in todo[:max_shards * 2]:
+        g = NPY_GB["eng"] if k.startswith("eng") else NPY_GB["ind"]
+        if budget - g < 0:
+            break
+        budget -= g
+        picked.append(k)
+        if len(picked) >= max_shards:
+            break
+    return picked
 
 
 def raw_keys() -> list[str]:
@@ -165,7 +193,7 @@ def log_ok(key: str, stats: dict) -> None:
 
 
 def prepare(max_shards: int) -> list[str]:
-    todo = [k for k in raw_keys() if k not in done_keys()][:max_shards]
+    todo = pick_shards([k for k in raw_keys() if k not in done_keys()], max_shards)
     if not todo:
         print("no shards to process")
         return []
@@ -243,17 +271,6 @@ def wait_and_collect(todo: list[str]) -> None:
     for f_ in OUT_DIR.iterdir():
         f_.unlink()
     kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
-    # upload npy token files (folder batch = 1 commit)
-    npys = list((OUT_DIR / "out").glob("*.npy")) if (OUT_DIR / "out").exists() else []
-    if npys:
-        r = subprocess.run(
-            ["hf", "upload", CLEAN_REPO, str(OUT_DIR / "out"), "tokens",
-             "--repo-type", "dataset", "--quiet"],
-            check=False, capture_output=True, text=True,
-        )
-        if r.returncode != 0:
-            raise RuntimeError(f"token upload failed: {r.stderr[-500:]}")
-        print(f"uploaded {len(npys)} token npy files")
     # log results
     with open(OUT_DIR / "results.json") as fh:
         results = json.load(fh)

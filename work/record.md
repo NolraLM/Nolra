@@ -54,3 +54,10 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - [ ] Shard final → openfloop/nolra-corpus
 - [ ] Manifest + statistik final
 - [ ] Laporan PDF
+
+## 2026-12-15 — Kaggle pipeline switchover
+- Kernel tes internet akun `aryaseptiananggara` → **INTERNET OK** (akses HF langsung).
+- Stop loop build server (dedup DB hanya boleh 1 writer).
+- `src/kaggle_pipeline.py` baru: siklus prepare (upload `aryaseptiananggara/nolra-state`: dedup.sqlite 150MB + tokenizer + eval_hashes + shard_list 60 shard) → push kernel `nolra-builder` (filter+tokenize 60 shard raw, internet on) → poll tiap 15m → collect (upload .npy ke nolra-corpus/tokens, log build_log, sync dedup DB balik, version state dataset). Loop repeat 50×.
+- Fixes: path dedup_hashes.sqlite, race dataset processing (wait status "ready"), status check fix.
+- Kernel v1 builder: RUNNING (60 shard ind_Latn). Ruff+pytest hijau, commit & push.
