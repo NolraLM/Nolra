@@ -44,8 +44,7 @@ from tokenizers import Tokenizer
 import subprocess as sp
 sp.run(["pip", "install", "-q", "huggingface_hub", "polars", "tokenizers"], check=False)
 
-from kaggle_secrets import UserSecretsClient
-HF_TOKEN = UserSecretsClient().get_secret("HF_TOKEN")
+HF_TOKEN = open(f"{IN}/hf_token.txt").read().strip()
 from huggingface_hub import HfApi
 api = HfApi(token=HF_TOKEN)
 
@@ -206,6 +205,11 @@ def prepare(max_shards: int) -> list[str]:
         shutil.copy(src, dst)
     shutil.copy(REPO / "tokenizer/nolra_bpe.json", STATE_DIR / "tokenizer.json")
     shutil.copy(REPO / "corpus/manifests/eval_hashes.json", STATE_DIR / "eval_hashes.json")
+    hf_tok = subprocess.run(
+        ["grep", "-oE", r"hf_[A-Za-z0-9]+", str(Path.home() / ".secrets/hf_token.env")],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip().splitlines()[0]
+    (STATE_DIR / "hf_token.txt").write_text(hf_tok)
     with open(STATE_DIR / "shard_list.json", "w") as fh:
         json.dump(todo, fh)
     # checkpoint wal into the main db file before shipping
