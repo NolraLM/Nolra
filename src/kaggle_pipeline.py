@@ -170,11 +170,12 @@ def prepare(max_shards: int) -> list[str]:
         print("no shards to process")
         return []
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    for f_ in ("dedup.sqlite", "dedup.sqlite-wal", "dedup.sqlite-shm"):
+    for f_ in ("dedup_hashes.sqlite", "dedup_hashes.sqlite-wal", "dedup_hashes.sqlite-shm"):
         src = Path("/workspace/Nolra/corpus_stage") / f_
         if f_.endswith(("-wal", "-shm")) and not src.exists():
             continue
-        shutil.copy(src, STATE_DIR / f_)
+        dst = STATE_DIR / f_.replace("dedup_hashes", "dedup")
+        shutil.copy(src, dst)
     shutil.copy(REPO / "tokenizer/nolra_bpe.json", STATE_DIR / "tokenizer.json")
     shutil.copy(REPO / "corpus/manifests/eval_hashes.json", STATE_DIR / "eval_hashes.json")
     with open(STATE_DIR / "shard_list.json", "w") as fh:
@@ -258,6 +259,8 @@ def wait_and_collect(todo: list[str]) -> None:
     db = OUT_DIR / "dedup.sqlite"
     if db.exists():
         shutil.copy(db, STATE_DIR / "dedup.sqlite")
+        # sync the authoritative server-side DB used by the downloader/filter tools
+        shutil.copy(db, Path("/workspace/Nolra/corpus_stage/dedup_hashes.sqlite"))
         kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "dedup db update")
         print("state dataset updated")
 
