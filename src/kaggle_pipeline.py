@@ -203,7 +203,7 @@ def prepare(max_shards: int) -> list[str]:
     for _ in range(30):
         s = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
         print("dataset status:", s, flush=True)
-        if "complete" in s.lower():
+        if "ready" in s.lower() or "complete" in s.lower():
             break
         time.sleep(30)
     # push kernel
