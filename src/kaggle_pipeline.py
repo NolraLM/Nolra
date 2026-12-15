@@ -199,6 +199,13 @@ def prepare(max_shards: int) -> list[str]:
         with open(STATE_DIR / "dataset-metadata.json", "w") as fh:
             json.dump(meta2, fh)
         kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "update state")
+    # wait for the dataset version to finish processing before attaching it
+    for _ in range(30):
+        s = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
+        print("dataset status:", s, flush=True)
+        if "complete" in s.lower():
+            break
+        time.sleep(30)
     # push kernel
     kdir = Path("/tmp/nolra_kernel")
     kdir.mkdir(exist_ok=True)
