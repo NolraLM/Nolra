@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Nolra build pipeline on Kaggle CPU (internet-enabled, account aryaseptiananggara).
+
+Cycle (one `run` = one Kaggle session, up to ~12h):
+  prepare : shard_list.json (unfiltered raw keys) + dedup.sqlite + tokenizer.json
+            + eval_hashes.json -> Kaggle dataset `nolra-state` (new version)
+            -> push kernel `nolra-builder` (script generated from template)
+  wait    : poll kernel status every 15 min until COMPLETE/ERROR
+  collect : download kernel output -> upload .npy tokens to nolra-corpus/tokens,
+            append build_log entries, upload updated dedup.sqlite back to state
+            dataset for the next run.
+
+Usage: uv run src/kaggle_pipeline.py run [--max-shards 60] [--repeats N]
+"""
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from build_corpus import BUILD_LOG
+
+KAGGLE_USER = "aryaseptiananggara"
+STATE_DATASET = f"{KAGGLE_USER}/nolra-state"
+KERNEL = f"{KAGGLE_USER}/nolra-builder"
+RAW_REPO = "openfloop/nolra-raw"
+CLEAN_REPO = "openfloop/nolra-corpus"
+STATE_DIR = Path("/tmp/nolra_state")
+OUT_DIR = Path("/tmp/nolra_kout")
+MAX_MINUTES = 12 * 60
+
+KERNEL_SCRIPT = '''# Nolra builder: filter + tokenize raw shards (input: nolra-state dataset)
+import hashlib, json, os, shutil, sqlite3, urllib.request
+from pathlib import Path
+
+import polars as pl
+from tokenizers import Tokenizer
+
+IN = "/kaggle/input/nolra-state"
+WORK = Path("/kaggle/working")
+(shards_dir := WORK / "raw").mkdir(exist_ok=True)
+(shards_out := WORK / "out").mkdir(exist_ok=True)
+
+shard_list = json.load(open(f"{IN}/shard_list.json"))
+eval_hashes = set(json.load(open(f"{IN}/eval_hashes.json")))
+shutil.copy(f"{IN}/dedup.sqlite", WORK / "dedup.sqlite")
+con = sqlite3.connect(WORK / "dedup.sqlite")
+con.execute("PRAGMA journal_mode=WAL")
+con.execute("PRAGMA synchronous=NORMAL")
+con.execute("CREATE TABLE IF NOT EXISTS seen (h INTEGER PRIMARY KEY)")
+
+tok = Tokenizer.from_file(f"{IN}/tokenizer.json")
+eot = tok.get_vocab()["</s>"]
+TOKENS_PER_SHARD = 64_000_000
+arr = bytearray()
+results = []
+
+SPAM_RX = r"(slot|judi online|togel|casino|poker online|porn|escort|viagra|gacor|bandar bola|situs resmi slot|agen sbobet)"
+
+def lang_of(shard):
+    d = shard.split("/")[0]
+    return "ind_Latn" if d.startswith("ind") else ("eng_Latn" if d.startswith("eng") else "ind_Latn")
+
+for shard in shard_list:
+    try:
+        dest = shards_dir / Path(shard).name
+        if not dest.exists():
+            url = f"https://huggingface.co/datasets/openfloop/nolra-raw/resolve/main/{shard}"
+            urllib.request.urlretrieve(url, dest)
+        target = lang_of(shard)
+        lazy = (
+            pl.scan_parquet(dest)
+            .with_columns(top_lang=pl.col("lang").list.get(0), top_prob=pl.col("prob").list.get(0))
+            .filter(pl.col("top_lang") == target)
+            .filter(pl.col("top_prob") > 0.85)
+            .filter(pl.col("text").str.len_chars() > 200)
+            .filter(pl.col("text").str.to_lowercase().str.contains(SPAM_RX).not_())
+            .select("text")
+        )
+        df = lazy.collect()
+        import numpy as np
+        buf = bytearray()
+        n_tokens = 0
+        for chunk in df.iter_slices(20_000):
+            texts = []
+            for t in chunk["text"]:
+                if len(t.split()) < 40:
+                    continue
+                letters = sum(c.isalpha() for c in t)
+                if letters / max(len(t), 1) < 0.7:
+                    continue
+                h = int.from_bytes(hashlib.blake2b(t.encode(), digest_size=8).digest(), "big", signed=True)
+                cur = con.execute("INSERT OR IGNORE INTO seen(h) VALUES(?)", (h,))
+                if cur.rowcount == 0 or h in eval_hashes:
+                    continue
+                texts.append(t)
+            encs = tok.encode_batch_fast(texts)
+            for e in encs:
+                buf.extend(np.array(e.ids + [eot], dtype=np.uint32).tobytes())
+                n_tokens += len(e.ids) + 1
+        a = np.frombuffer(bytes(buf), dtype=np.uint32)
+        out = shards_out / (shard.replace("/", "_").replace(".parquet", "") + ".npy")
+        a.tofile(out)
+        results.append({"key": shard, "kept_docs": int(df.height), "n_tokens": n_tokens})
+        dest.unlink()
+        del buf, a
+        con.commit()
+        print("done", shard, n_tokens, flush=True)
+    except Exception as e:
+        print("FAIL", shard, repr(e)[:200], flush=True)
+        results.append({"key": shard, "error": repr(e)[:300]})
+
+con.commit(); con.close()
+json.dump(results, open(WORK / "results.json", "w"))
+json.dump(shard_list, open(WORK / "processed.json", "w"))
+print("BUILDER_DONE", flush=True)
+'''
+
+
+def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    r = subprocess.run(["kaggle", *args], check=False, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"kaggle {' '.join(args[:3])} failed: {r.stderr[-500:]}")
+    return r
+
+
+def raw_keys() -> list[str]:
+    keys = []
+    with open(BUILD_LOG.parent / "raw_download_log.jsonl") as f:
+        for line in f:
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("status") == "ok":
+                keys.append(e["shard"])
+    return list(dict.fromkeys(keys))
+
+
+def done_keys() -> set[str]:
+    out = set()
+    if not BUILD_LOG.exists():
+        return out
+    with open(BUILD_LOG) as f:
+        for line in f:
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("stage") == "filter" and e.get("status") == "ok":
+                out.add(e["key"])
+    return out
+
+
+def log_ok(key: str, stats: dict) -> None:
+    with open(BUILD_LOG, "a") as f:
+        f.write(json.dumps({"stage": "filter", "key": key, "status": "ok", "stats": stats}) + "\n")
+    with open(BUILD_LOG, "a") as f:
+        f.write(json.dumps({"stage": "tokenize", "key": key, "status": "ok"}) + "\n")
+
+
+def prepare(max_shards: int) -> list[str]:
+    todo = [k for k in raw_keys() if k not in done_keys()][:max_shards]
+    if not todo:
+        print("no shards to process")
+        return []
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    for f_ in ("dedup.sqlite", "dedup.sqlite-wal", "dedup.sqlite-shm"):
+        src = Path("/workspace/Nolra/corpus_stage") / f_
+        if f_.endswith(("-wal", "-shm")) and not src.exists():
+            continue
+        shutil.copy(src, STATE_DIR / f_)
+    shutil.copy(REPO / "tokenizer/nolra_bpe.json", STATE_DIR / "tokenizer.json")
+    shutil.copy(REPO / "corpus/manifests/eval_hashes.json", STATE_DIR / "eval_hashes.json")
+    with open(STATE_DIR / "shard_list.json", "w") as fh:
+        json.dump(todo, fh)
+    # checkpoint wal into the main db file before shipping
+    subprocess.run(
+        ["sqlite3", str(STATE_DIR / "dedup.sqlite"), "PRAGMA wal_checkpoint(TRUNCATE);"],
+        check=False,
+    )
+    meta = {
+        "title": "nolra-state",
+        "id": STATE_DATASET,
+        "licenses": [{"name": "CC0-1.0"}],
+    }
+    with open(STATE_DIR / "dataset-metadata.json", "w") as fh:
+        json.dump(meta, fh)
+    r = kaggle("datasets", "create", "-p", str(STATE_DIR), check=False)
+    if r.returncode != 0:
+        # dataset exists -> version it
+        meta2 = {"title": "nolra-state", "id": STATE_DATASET, "licenses": [{"name": "CC0-1.0"}]}
+        with open(STATE_DIR / "dataset-metadata.json", "w") as fh:
+            json.dump(meta2, fh)
+        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "update state")
+    # push kernel
+    kdir = Path("/tmp/nolra_kernel")
+    kdir.mkdir(exist_ok=True)
+    (kdir / "nolra_builder.py").write_text(KERNEL_SCRIPT)
+    kmeta = {
+        "id": KERNEL,
+        "title": "nolra-builder",
+        "code_file": "nolra_builder.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": False,
+        "enable_internet": True,
+        "dataset_sources": [STATE_DATASET],
+        "competition_sources": [],
+        "kernel_sources": [],
+    }
+    with open(kdir / "kernel-metadata.json", "w") as fh:
+        json.dump(kmeta, fh)
+    kaggle("kernels", "push", "-p", str(kdir))
+    print(f"kernel pushed with {len(todo)} shards: {todo[0]} .. {todo[-1]}")
+    return todo
+
+
+def wait_and_collect(todo: list[str]) -> None:
+    waited = 0
+    while waited < MAX_MINUTES:
+        time.sleep(900)
+        waited += 15
+        s = kaggle("kernels", "status", KERNEL, check=False).stdout
+        print(f"[{waited}m] {s.strip()}", flush=True)
+        if "COMPLETE" in s or "ERROR" in s or "CANCEL" in s:
+            break
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for f_ in OUT_DIR.iterdir():
+        f_.unlink()
+    kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
+    # upload npy token files (folder batch = 1 commit)
+    npys = list((OUT_DIR / "out").glob("*.npy")) if (OUT_DIR / "out").exists() else []
+    if npys:
+        r = subprocess.run(
+            ["hf", "upload", CLEAN_REPO, str(OUT_DIR / "out"), "tokens",
+             "--repo-type", "dataset", "--quiet"],
+            check=False, capture_output=True, text=True,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(f"token upload failed: {r.stderr[-500:]}")
+        print(f"uploaded {len(npys)} token npy files")
+    # log results
+    with open(OUT_DIR / "results.json") as fh:
+        results = json.load(fh)
+    for e in results:
+        if "error" in e:
+            continue
+        log_ok(e["key"], {"kept_docs": e["kept_docs"], "kaggle_tokens": e["n_tokens"]})
+    print(f"logged {sum(1 for e in results if 'error' not in e)} shards")
+    # ship updated dedup db back into state dataset
+    db = OUT_DIR / "dedup.sqlite"
+    if db.exists():
+        shutil.copy(db, STATE_DIR / "dedup.sqlite")
+        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "dedup db update")
+        print("state dataset updated")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("--max-shards", type=int, default=60)
+    ap.add_argument("--repeats", type=int, default=100)
+    args = ap.parse_args()
+    for i in range(args.repeats):
+        todo = prepare(args.max_shards)
+        if not todo:
+            print("PIPELINE_IDLE: no unprocessed raw shards (waiting for downloads)")
+            time.sleep(1800)
+            continue
+        wait_and_collect(todo)
+    print("PIPELINE_EXIT")
+
+
+if __name__ == "__main__":
+    main()
