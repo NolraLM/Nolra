@@ -44,12 +44,11 @@ from tokenizers import Tokenizer
 import subprocess as sp
 sp.run(["pip", "install", "-q", "huggingface_hub", "polars", "tokenizers"], check=False)
 
+IN = "/kaggle/input/nolra-state"
+WORK = Path("/kaggle/working")
 HF_TOKEN = open(f"{IN}/hf_token.txt").read().strip()
 from huggingface_hub import HfApi
 api = HfApi(token=HF_TOKEN)
-
-IN = "/kaggle/input/nolra-state"
-WORK = Path("/kaggle/working")
 (shards_dir := WORK / "raw").mkdir(exist_ok=True)
 (shards_out := WORK / "out").mkdir(exist_ok=True)
 
