@@ -229,7 +229,10 @@ def prepare(max_shards: int) -> list[str]:
         meta2 = {"title": "nolra-state", "id": STATE_DATASET, "licenses": [{"name": "CC0-1.0"}]}
         with open(STATE_DIR / "dataset-metadata.json", "w") as fh:
             json.dump(meta2, fh)
-        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "update state")
+        rv = kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "update state", check=False)
+        if rv.returncode != 0:
+            print("VERSION FAIL:", rv.stdout[-300:], rv.stderr[-300:], flush=True)
+            raise RuntimeError("dataset version failed")
     # wait for the dataset version to finish processing before attaching it
     for _ in range(30):
         s = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
