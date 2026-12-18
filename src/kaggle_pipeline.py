@@ -255,14 +255,34 @@ def prepare(max_shards: int) -> list[str]:
         if rv.returncode != 0:
             print("VERSION FAIL:", rv.stdout[-300:], rv.stderr[-300:], flush=True)
             raise RuntimeError("dataset version failed")
-    # wait for the dataset version to finish processing before attaching it
-    time.sleep(60)
-    for _ in range(30):
-        s = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
-        print("dataset status:", s, flush=True)
-        if "ready" in s.lower() or "complete" in s.lower():
+    # wait for the dataset version to finish processing before attaching it,
+    # and VERIFY it actually serves our shard list (stale-version race guard)
+    ver_dir = Path("/tmp/nolra_vercheck")
+    for attempt in range(5):
+        time.sleep(60)
+        ok = False
+        for _ in range(30):
+            st = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
+            if "ready" in st.lower() or "complete" in st.lower():
+                break
+            time.sleep(30)
+        shutil.rmtree(ver_dir, ignore_errors=True)
+        ver_dir.mkdir(parents=True, exist_ok=True)
+        dl = kaggle("datasets", "download", "-f", f"{STATE_DATASET}:shard_list.json",
+                    "-p", str(ver_dir), check=False)
+        served = None
+        if dl.returncode == 0:
+            with open(ver_dir / "shard_list.json") as fh:
+                served = json.load(fh)
+        if served == todo:
+            ok = True
+        if ok:
+            print("state dataset verified (shard list matches)", flush=True)
             break
-        time.sleep(30)
+        print(f"state dataset stale, re-versioning (attempt {attempt + 1})", flush=True)
+        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "re-version state")
+    else:
+        raise RuntimeError("could not verify state dataset version")
     # push kernel
     kdir = Path("/tmp/nolra_kernel")
     kdir.mkdir(exist_ok=True)
@@ -296,9 +316,8 @@ def wait_and_collect(todo: list[str]) -> None:
         print(f"[{waited}m] {s.strip()}", flush=True)
         if "COMPLETE" in s or "ERROR" in s or "CANCEL" in s:
             break
+    shutil.rmtree(OUT_DIR, ignore_errors=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for f_ in OUT_DIR.iterdir():
-        f_.unlink()
     kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
     # log results
     with open(OUT_DIR / "results.json") as fh:
@@ -323,10 +342,8 @@ def wait_and_collect(todo: list[str]) -> None:
 
 def collect_once() -> None:
     """collect the last kernel run without re-uploading tokens (kernel did it)."""
+    shutil.rmtree(OUT_DIR, ignore_errors=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for f_ in OUT_DIR.iterdir():
-        if f_.is_file():
-            f_.unlink()
     kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
     with open(OUT_DIR / "results.json") as fh:
         results = json.load(fh)
