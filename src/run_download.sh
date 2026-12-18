@@ -15,4 +15,4 @@ esac
 for d in $DIRS; do
   python3 src/download_corpus.py "$d" 0 140 /workspace/Nolra/corpus_stage/dl_$W
 done
-echo "WORKER_$W_COMPLETE"
+echo "WORKER_${W}_COMPLETE"

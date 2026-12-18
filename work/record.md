@@ -61,3 +61,17 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - `src/kaggle_pipeline.py` baru: siklus prepare (upload `aryaseptiananggara/nolra-state`: dedup.sqlite 150MB + tokenizer + eval_hashes + shard_list 60 shard) → push kernel `nolra-builder` (filter+tokenize 60 shard raw, internet on) → poll tiap 15m → collect (upload .npy ke nolra-corpus/tokens, log build_log, sync dedup DB balik, version state dataset). Loop repeat 50×.
 - Fixes: path dedup_hashes.sqlite, race dataset processing (wait status "ready"), status check fix.
 - Kernel v1 builder: RUNNING (60 shard ind_Latn). Ruff+pytest hijau, commit & push.
+
+## 2026-12-16 — pipeline status check
+- Kernel v5 RUNNING (~5 jam): memproses list 60 shard versi lama (48 eng + ind_Latn_2 dst), upload .npy ke HF berlangsung.
+- MASALAH DITEMUKAN: banyak .npy hasil kernel di tokens/ = 0 byte (eng 00000-00046, ind_Latn_2 43-44). Filter chain direproduksi lokal di shard eng asli → 98.152 docs lolos, 2000/2000 lolos word/alpha. Jadi filter OK lokal; penyebab di kernel belum pasti (menunggu log + results.json setelah COMPLETE). Kandidat: df.height=0 di Kaggle atau encode gagal.
+- 1 file sehat: eng_Latn_1_train-00047 286MB. Token ID lama 99 file 25.27GB aman.
+- Raw download: 402 shard. Disk 43%.
+- TODO: (1) tunggu kernel COMPLETE → baca results.json utk diagnosis; (2) hapus .npy 0-byte dari HF; (3) fix + rerun shards yang gagal.
+
+## 2026-12-16 — cleanup & status
+- Mystery 0-byte npy: HF tree API menampilkan size 0 untuk file yang sedang di-upload (commit in-flight) + file kosong asli dari shard yang diproses ulang (dedup menolak semua, n_tokens=0).
+- Ditemukan 2 pipeline loop jalan paralel (sisa run lama) → shard dobel diproses, tapi dedup DB mencegah data dobel. Sekarang 1 loop.
+- build_log 606 entri (312 unik). Di-tokenize unik: ID 216 + EN 96 shard.
+- Cleanup: 191 npy 0-byte dihapus dari nolra-corpus/tokens → sisa 129 file sehat 32.2GB (~8B token).
+- Kernel run terakhir COMPLETE; loop lanjut ke shard belum diproses.
