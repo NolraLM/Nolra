@@ -30,7 +30,7 @@ STATE_DATASET = f"{KAGGLE_USER}/nolra-state"
 KERNEL = f"{KAGGLE_USER}/nolra-builder"
 RAW_REPO = "openfloop/nolra-raw"
 CLEAN_REPO = "openfloop/nolra-corpus"
-STATE_DIR = Path("/tmp/nolra_state")
+STATE_DIR = Path("/workspace/Nolra/corpus_stage/state")
 OUT_DIR = Path("/workspace/Nolra/corpus_stage/kout")
 MAX_MINUTES = 12 * 60
 
@@ -302,11 +302,14 @@ def wait_and_collect(todo: list[str]) -> None:
     # log results
     with open(OUT_DIR / "results.json") as fh:
         results = json.load(fh)
+    already = done_keys()
+    n_new = 0
     for e in results:
-        if "error" in e:
+        if "error" in e or e["key"] in already:
             continue
         log_ok(e["key"], {"kept_docs": e["kept_docs"], "kaggle_tokens": e["n_tokens"]})
-    print(f"logged {sum(1 for e in results if 'error' not in e)} shards")
+        n_new += 1
+    print(f"logged {n_new} new shards")
     # ship updated dedup db back into state dataset
     db = OUT_DIR / "dedup.sqlite"
     if db.exists():
@@ -326,11 +329,14 @@ def collect_once() -> None:
     kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
     with open(OUT_DIR / "results.json") as fh:
         results = json.load(fh)
+    already = done_keys()
+    n_new = 0
     for e in results:
-        if "error" in e:
+        if "error" in e or e["key"] in already:
             continue
         log_ok(e["key"], {"kept_docs": e["kept_docs"], "kaggle_tokens": e["n_tokens"]})
-    print(f"logged {sum(1 for e in results if 'error' not in e)} shards")
+        n_new += 1
+    print(f"logged {n_new} new shards")
     db = OUT_DIR / "dedup.sqlite"
     if db.exists():
         shutil.copy(db, STATE_DIR / "dedup.sqlite")
