@@ -75,3 +75,10 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - build_log 606 entri (312 unik). Di-tokenize unik: ID 216 + EN 96 shard.
 - Cleanup: 191 npy 0-byte dihapus dari nolra-corpus/tokens → sisa 129 file sehat 32.2GB (~8B token).
 - Kernel run terakhir COMPLETE; loop lanjut ke shard belum diproses.
+
+## 2026-12-16 — RAW POOL SELESAI + komposisi cap
+- RAW POOL 100% termirror: 1.680 shard unik (12 dir × 140; ind_Latn_1..4 + eng_Latn_1..8) di openfloop/nolra-raw. Estimasi lama ~1.700 meleset.
+- Bug terakhir download worker: "WORKER_$W_COMPLETE" unbound var → patch + push; worker resmi COMPLETE semua.
+- Keputusan komposisi (user delegasi): ID full 560 shard (~39B tok), EN capped 215 shard (~14B tok ≈ 28%), bahasa daerah bonus nanti. EN_MAX_TOKENIZED_SHARDS=215 di kaggle_pipeline.py (skip eng di shard_list kalau cap tercapai).
+- Tokenize unik: 536+ (ID 440 / EN 96) → ~9B token. Sisa ID ~120 shard, EN ~119 shard (sampai cap).
+- Pipeline loop di-restart dengan cap aktif.

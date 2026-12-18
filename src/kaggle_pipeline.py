@@ -317,12 +317,45 @@ def wait_and_collect(todo: list[str]) -> None:
         print("state dataset updated")
 
 
+def collect_once() -> None:
+    """collect the last kernel run without re-uploading tokens (kernel did it)."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for f_ in OUT_DIR.iterdir():
+        if f_.is_file():
+            f_.unlink()
+    kaggle("kernels", "output", KERNEL, "-p", str(OUT_DIR))
+    with open(OUT_DIR / "results.json") as fh:
+        results = json.load(fh)
+    for e in results:
+        if "error" in e:
+            continue
+        log_ok(e["key"], {"kept_docs": e["kept_docs"], "kaggle_tokens": e["n_tokens"]})
+    print(f"logged {sum(1 for e in results if 'error' not in e)} shards")
+    db = OUT_DIR / "dedup.sqlite"
+    if db.exists():
+        shutil.copy(db, STATE_DIR / "dedup.sqlite")
+        shutil.copy(db, Path("/workspace/Nolra/corpus_stage/dedup_hashes.sqlite"))
+        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "dedup db update")
+        print("state dataset updated")
+    for _ in range(30):
+        st = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
+        if "ready" in st.lower() or "complete" in st.lower():
+            print("dataset:", st)
+            break
+        time.sleep(30)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("cmd", choices=["run", "collect"])
     ap.add_argument("--max-shards", type=int, default=60)
     ap.add_argument("--repeats", type=int, default=100)
     args = ap.parse_args()
+    if args.cmd == "collect":
+        collect_once()
+        return
+    ap.add_argument("--max-shards", type=int, default=60)
+    ap.add_argument("--repeats", type=int, default=100)
     for i in range(args.repeats):
         todo = prepare(args.max_shards)
         if not todo:
