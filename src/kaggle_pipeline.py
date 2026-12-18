@@ -268,7 +268,7 @@ def prepare(max_shards: int) -> list[str]:
             time.sleep(30)
         shutil.rmtree(ver_dir, ignore_errors=True)
         ver_dir.mkdir(parents=True, exist_ok=True)
-        dl = kaggle("datasets", "download", "-f", f"{STATE_DATASET}:shard_list.json",
+        dl = kaggle("datasets", "download", "-f", "shard_list.json", STATE_DATASET,
                     "-p", str(ver_dir), check=False)
         served = None
         if dl.returncode == 0:
