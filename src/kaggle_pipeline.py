@@ -140,6 +140,8 @@ def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 NPY_GB = {"eng": 0.9, "ind": 0.2}
 BUDGET_GB = 15.0
+# composition cap: ID full (~39B tok), EN capped (~14B tok ≈ 215 shards)
+EN_MAX_TOKENIZED_SHARDS = 215
 
 def pick_shards(todo: list[str], max_shards: int) -> list[str]:
     budget = BUDGET_GB
@@ -183,6 +185,22 @@ def done_keys() -> set[str]:
     return out
 
 
+def en_done_count() -> int:
+    """count UNIQUE EN shards already tokenized."""
+    if not BUILD_LOG.exists():
+        return 0
+    seen = set()
+    with open(BUILD_LOG) as f:
+        for line in f:
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("stage") == "tokenize" and e.get("status") == "ok":
+                seen.add(e["key"])
+    return sum(1 for k in seen if k.startswith("eng"))
+
+
 def log_ok(key: str, stats: dict) -> None:
     with open(BUILD_LOG, "a") as f:
         f.write(json.dumps({"stage": "filter", "key": key, "status": "ok", "stats": stats}) + "\n")
@@ -191,7 +209,11 @@ def log_ok(key: str, stats: dict) -> None:
 
 
 def prepare(max_shards: int) -> list[str]:
-    todo = pick_shards([k for k in raw_keys() if k not in done_keys()], max_shards)
+    pending = [k for k in raw_keys() if k not in done_keys()]
+    if en_done_count() >= EN_MAX_TOKENIZED_SHARDS:
+        print(f"EN cap reached ({EN_MAX_TOKENIZED_SHARDS} shards) — skipping all EN shards")
+        pending = [k for k in pending if not k.startswith("eng")]
+    todo = pick_shards(pending, max_shards)
     if not todo:
         print("no shards to process")
         return []
