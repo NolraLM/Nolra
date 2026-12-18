@@ -256,6 +256,7 @@ def prepare(max_shards: int) -> list[str]:
             print("VERSION FAIL:", rv.stdout[-300:], rv.stderr[-300:], flush=True)
             raise RuntimeError("dataset version failed")
     # wait for the dataset version to finish processing before attaching it
+    time.sleep(60)
     for _ in range(30):
         s = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
         print("dataset status:", s, flush=True)
@@ -343,6 +344,7 @@ def collect_once() -> None:
         shutil.copy(db, Path("/workspace/Nolra/corpus_stage/dedup_hashes.sqlite"))
         kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "dedup db update")
         print("state dataset updated")
+    time.sleep(60)
     for _ in range(30):
         st = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
         if "ready" in st.lower() or "complete" in st.lower():
