@@ -360,8 +360,6 @@ def main() -> None:
     if args.cmd == "collect":
         collect_once()
         return
-    ap.add_argument("--max-shards", type=int, default=60)
-    ap.add_argument("--repeats", type=int, default=100)
     for i in range(args.repeats):
         todo = prepare(args.max_shards)
         if not todo:
