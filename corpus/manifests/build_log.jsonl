@@ -2862,3 +2862,233 @@
 {"stage": "tokenize", "key": "ind_Latn_4/train-00114-of-00186.parquet", "status": "ok"}
 {"stage": "filter", "key": "ind_Latn_4/train-00115-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 83578, "kaggle_tokens": 39788124}}
 {"stage": "tokenize", "key": "ind_Latn_4/train-00115-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00116-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 83691, "kaggle_tokens": 40169348}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00116-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00117-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 83985, "kaggle_tokens": 40308465}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00117-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00118-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 83946, "kaggle_tokens": 39641117}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00118-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00119-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 83922, "kaggle_tokens": 40170162}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00119-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00120-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84149, "kaggle_tokens": 39685803}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00120-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00121-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84010, "kaggle_tokens": 39831007}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00121-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00122-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84317, "kaggle_tokens": 39940469}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00122-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00123-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84290, "kaggle_tokens": 40083380}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00123-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00124-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84268, "kaggle_tokens": 40387796}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00124-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00125-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84632, "kaggle_tokens": 40432017}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00125-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00126-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84376, "kaggle_tokens": 40504610}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00126-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00127-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84299, "kaggle_tokens": 40528897}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00127-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00128-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84656, "kaggle_tokens": 40755176}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00128-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00129-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84575, "kaggle_tokens": 40893553}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00129-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00130-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84699, "kaggle_tokens": 40637631}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00130-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00131-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84554, "kaggle_tokens": 40737545}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00131-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00132-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84462, "kaggle_tokens": 41001556}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00132-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00133-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84526, "kaggle_tokens": 40359672}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00133-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00134-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84649, "kaggle_tokens": 40593217}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00134-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00135-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84824, "kaggle_tokens": 41169024}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00135-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00136-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84615, "kaggle_tokens": 40149465}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00136-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00137-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84742, "kaggle_tokens": 40089038}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00137-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00138-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 84890, "kaggle_tokens": 40472552}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00138-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "ind_Latn_4/train-00139-of-00186.parquet", "status": "ok", "stats": {"kept_docs": 85047, "kaggle_tokens": 40757152}}
+{"stage": "tokenize", "key": "ind_Latn_4/train-00139-of-00186.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00096-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99676, "kaggle_tokens": 165565097}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00096-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00097-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97292, "kaggle_tokens": 121724743}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00097-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00098-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100881, "kaggle_tokens": 138625006}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00098-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00099-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99890, "kaggle_tokens": 194042919}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00099-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00100-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100856, "kaggle_tokens": 136182842}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00100-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00101-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100953, "kaggle_tokens": 92269817}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00101-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00102-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100272, "kaggle_tokens": 116142281}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00102-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00103-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99887, "kaggle_tokens": 99403513}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00103-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00104-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101603, "kaggle_tokens": 121082598}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00104-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00105-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 94893, "kaggle_tokens": 103225050}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00105-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00106-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 98329, "kaggle_tokens": 188428274}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00106-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00107-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101213, "kaggle_tokens": 92004709}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00107-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00108-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99944, "kaggle_tokens": 123945281}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00108-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00109-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101219, "kaggle_tokens": 95249994}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00109-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00110-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 96068, "kaggle_tokens": 93679158}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00110-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00111-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101781, "kaggle_tokens": 134347271}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00111-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00112-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 98852, "kaggle_tokens": 129814647}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00112-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00113-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97844, "kaggle_tokens": 149780128}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00113-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00114-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 96298, "kaggle_tokens": 131049292}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00114-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00115-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100549, "kaggle_tokens": 116603173}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00115-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00116-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100321, "kaggle_tokens": 129286722}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00116-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00117-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97958, "kaggle_tokens": 140655226}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00117-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00118-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101617, "kaggle_tokens": 105006302}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00118-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00119-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100884, "kaggle_tokens": 158071053}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00119-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00120-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 104015, "kaggle_tokens": 76822930}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00120-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00121-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100855, "kaggle_tokens": 101945166}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00121-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00122-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 98123, "kaggle_tokens": 109518048}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00122-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00123-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100309, "kaggle_tokens": 231447018}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00123-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00124-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99199, "kaggle_tokens": 157472895}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00124-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00125-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 95402, "kaggle_tokens": 170178046}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00125-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00126-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97048, "kaggle_tokens": 120566679}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00126-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00127-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97245, "kaggle_tokens": 96735289}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00127-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00128-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 98725, "kaggle_tokens": 173125641}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00128-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00129-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99803, "kaggle_tokens": 132030767}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00129-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00130-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 102043, "kaggle_tokens": 62333143}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00130-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00131-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101813, "kaggle_tokens": 48495070}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00131-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00132-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100400, "kaggle_tokens": 46772411}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00132-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00133-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100807, "kaggle_tokens": 48134859}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00133-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00134-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 100898, "kaggle_tokens": 55324290}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00134-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00135-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 96549, "kaggle_tokens": 112199426}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00135-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00136-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 99947, "kaggle_tokens": 113260465}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00136-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00137-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 102293, "kaggle_tokens": 92688895}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00137-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00138-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 97066, "kaggle_tokens": 134245932}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00138-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_1/train-00139-of-00356.parquet", "status": "ok", "stats": {"kept_docs": 101594, "kaggle_tokens": 128162046}}
+{"stage": "tokenize", "key": "eng_Latn_1/train-00139-of-00356.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00000-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 100590, "kaggle_tokens": 170257221}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00000-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00001-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 97739, "kaggle_tokens": 142482108}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00001-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00002-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103675, "kaggle_tokens": 140942709}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00002-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00003-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 99644, "kaggle_tokens": 111454933}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00003-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00004-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103236, "kaggle_tokens": 137773929}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00004-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00005-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101301, "kaggle_tokens": 103818772}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00005-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00006-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103487, "kaggle_tokens": 111353300}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00006-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00007-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 100439, "kaggle_tokens": 122764535}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00007-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00008-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103090, "kaggle_tokens": 153465197}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00008-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00009-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 99755, "kaggle_tokens": 82715287}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00009-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00010-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103614, "kaggle_tokens": 93879866}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00010-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00011-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103898, "kaggle_tokens": 124786896}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00011-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00012-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102302, "kaggle_tokens": 147801608}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00012-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00013-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103055, "kaggle_tokens": 141661547}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00013-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00014-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103536, "kaggle_tokens": 123337099}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00014-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00015-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102239, "kaggle_tokens": 213325468}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00015-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00016-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104148, "kaggle_tokens": 135029635}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00016-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00017-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103956, "kaggle_tokens": 143682979}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00017-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00018-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103333, "kaggle_tokens": 122400308}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00018-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00019-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103821, "kaggle_tokens": 101413740}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00019-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00020-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102772, "kaggle_tokens": 111010311}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00020-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00021-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104526, "kaggle_tokens": 126526219}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00021-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00022-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103863, "kaggle_tokens": 95602041}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00022-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00023-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104382, "kaggle_tokens": 75532679}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00023-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00024-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 100392, "kaggle_tokens": 121355745}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00024-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00025-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102821, "kaggle_tokens": 128058759}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00025-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00026-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101373, "kaggle_tokens": 183349421}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00026-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00027-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101984, "kaggle_tokens": 146423880}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00027-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00028-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103745, "kaggle_tokens": 101749960}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00028-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00029-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 100644, "kaggle_tokens": 215367854}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00029-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00030-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 90805, "kaggle_tokens": 119670360}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00030-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00031-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102722, "kaggle_tokens": 135588468}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00031-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00032-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103647, "kaggle_tokens": 90051434}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00032-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00033-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101183, "kaggle_tokens": 125497630}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00033-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00034-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102162, "kaggle_tokens": 138748118}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00034-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00035-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103317, "kaggle_tokens": 134509584}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00035-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00036-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101352, "kaggle_tokens": 149062064}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00036-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00037-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104861, "kaggle_tokens": 107953365}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00037-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00038-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103107, "kaggle_tokens": 121806434}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00038-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00039-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103906, "kaggle_tokens": 104193240}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00039-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00040-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104628, "kaggle_tokens": 100492517}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00040-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00041-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 103601, "kaggle_tokens": 125643241}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00041-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00042-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102832, "kaggle_tokens": 107630905}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00042-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00043-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 101625, "kaggle_tokens": 129259984}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00043-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00044-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102138, "kaggle_tokens": 91929384}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00044-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00045-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 102103, "kaggle_tokens": 136337524}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00045-of-00150.parquet", "status": "ok"}
+{"stage": "filter", "key": "eng_Latn_2/train-00046-of-00150.parquet", "status": "ok", "stats": {"kept_docs": 104875, "kaggle_tokens": 111286857}}
+{"stage": "tokenize", "key": "eng_Latn_2/train-00046-of-00150.parquet", "status": "ok"}

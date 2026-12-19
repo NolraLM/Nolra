@@ -32,16 +32,16 @@ RAW_REPO = "openfloop/nolra-raw"
 CLEAN_REPO = "openfloop/nolra-corpus"
 STATE_DIR = Path("/workspace/Nolra/corpus_stage/state")
 OUT_DIR = Path("/workspace/Nolra/corpus_stage/kout")
-MAX_MINUTES = 12 * 60
+MAX_MINUTES = 13 * 60
 
 KERNEL_SCRIPT = '''# Nolra builder: filter + tokenize raw shards (input: nolra-state dataset)
-import hashlib, json, os, shutil, sqlite3, urllib.request
+# Runs up to ~11h, uploads tokens to HF incrementally.
+import hashlib, json, os, shutil, sqlite3, subprocess as sp, time, urllib.request
 from pathlib import Path
 
 import polars as pl
 from tokenizers import Tokenizer
 
-import subprocess as sp
 sp.run(["pip", "install", "-q", "huggingface_hub", "polars", "tokenizers"], check=False)
 
 IN = "/kaggle/input/nolra-state"
@@ -49,8 +49,11 @@ WORK = Path("/kaggle/working")
 HF_TOKEN = open(f"{IN}/hf_token.txt").read().strip()
 from huggingface_hub import HfApi
 api = HfApi(token=HF_TOKEN)
+
 (shards_dir := WORK / "raw").mkdir(exist_ok=True)
 (shards_out := WORK / "out").mkdir(exist_ok=True)
+DEADLINE = time.time() + 11 * 3600
+UPLOAD_EVERY = 8  # shards per HF commit
 
 shard_list = json.load(open(f"{IN}/shard_list.json"))
 eval_hashes = set(json.load(open(f"{IN}/eval_hashes.json")))
@@ -62,8 +65,7 @@ con.execute("CREATE TABLE IF NOT EXISTS seen (h INTEGER PRIMARY KEY)")
 
 tok = Tokenizer.from_file(f"{IN}/tokenizer.json")
 eot = tok.get_vocab()["</s>"]
-TOKENS_PER_SHARD = 64_000_000
-arr = bytearray()
+
 results = []
 
 SPAM_RX = r"(slot|judi online|togel|casino|poker online|porn|escort|viagra|gacor|bandar bola|situs resmi slot|agen sbobet)"
@@ -72,7 +74,22 @@ def lang_of(shard):
     d = shard.split("/")[0]
     return "ind_Latn" if d.startswith("ind") else ("eng_Latn" if d.startswith("eng") else "ind_Latn")
 
+def flush_results():
+    with open(WORK / "results.json", "w") as fh:
+        json.dump(results, fh)
+
+def upload_batch():
+    api.upload_folder(folder_path=str(shards_out), repo_id="openfloop/nolra-corpus",
+                      repo_type="dataset", path_in_repo="tokens", commit_message="tokens from kaggle run")
+    for f_ in shards_out.iterdir():
+        f_.unlink()
+
+import numpy as np
+done_count = 0
 for shard in shard_list:
+    if time.time() > DEADLINE:
+        print("deadline reached, finalizing", flush=True)
+        break
     try:
         dest = shards_dir / Path(shard).name
         if not dest.exists():
@@ -89,7 +106,6 @@ for shard in shard_list:
             .select("text")
         )
         df = lazy.collect()
-        import numpy as np
         buf = bytearray()
         n_tokens = 0
         for chunk in df.iter_slices(20_000):
@@ -113,20 +129,29 @@ for shard in shard_list:
         out = shards_out / (shard.replace("/", "_").replace(".parquet", "") + ".npy")
         a.tofile(out)
         results.append({"key": shard, "kept_docs": int(df.height), "n_tokens": n_tokens})
+        done_count += 1
         dest.unlink()
         del buf, a
         con.commit()
+        flush_results()
         print("done", shard, n_tokens, flush=True)
+        if done_count % UPLOAD_EVERY == 0:
+            con.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            upload_batch()
+            api.upload_file(path_or_fileobj=str(WORK / "dedup.sqlite"),
+                            path_in_repo="_state/dedup.sqlite", repo_id="openfloop/nolra-corpus",
+                            repo_type="dataset", commit_message="dedup checkpoint")
+            print("batch uploaded", flush=True)
     except Exception as e:
         print("FAIL", shard, repr(e)[:200], flush=True)
         results.append({"key": shard, "error": repr(e)[:300]})
 
-con.commit(); con.close()
-api.upload_folder(folder_path=str(shards_out), repo_id="openfloop/nolra-corpus",
-                  repo_type="dataset", path_in_repo="tokens", commit_message="tokens from kaggle run")
-shutil.rmtree(shards_out)
-json.dump(results, open(WORK / "results.json", "w"))
-json.dump(shard_list, open(WORK / "processed.json", "w"))
+con.execute("PRAGMA wal_checkpoint(TRUNCATE);"); con.close()
+upload_batch()
+flush_results()
+api.upload_file(path_or_fileobj=str(WORK / "dedup.sqlite"),
+                path_in_repo="_state/dedup.sqlite", repo_id="openfloop/nolra-corpus",
+                repo_type="dataset", commit_message="dedup final")
 print("BUILDER_DONE", flush=True)
 '''
 
@@ -138,22 +163,21 @@ def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return r
 
 
-NPY_GB = {"eng": 0.9, "ind": 0.2}
-BUDGET_GB = 15.0
+# time-based picking: kernel runs up to 11h (uploads incrementally)
+MIN_PER_SHARD = {"eng": 5.5, "ind": 2.0}
+TIME_BUDGET_MIN = 11 * 60
 # composition cap: ID full (~39B tok), EN capped (~14B tok ≈ 215 shards)
 EN_MAX_TOKENIZED_SHARDS = 215
 
 def pick_shards(todo: list[str], max_shards: int) -> list[str]:
-    budget = BUDGET_GB
+    budget = TIME_BUDGET_MIN
     picked = []
-    for k in todo[:max_shards * 2]:
-        g = NPY_GB["eng"] if k.startswith("eng") else NPY_GB["ind"]
-        if budget - g < 0:
+    for k in todo:
+        m = MIN_PER_SHARD["eng"] if k.startswith("eng") else MIN_PER_SHARD["ind"]
+        if budget - m < 0:
             break
-        budget -= g
+        budget -= m
         picked.append(k)
-        if len(picked) >= max_shards:
-            break
     return picked
 
 
