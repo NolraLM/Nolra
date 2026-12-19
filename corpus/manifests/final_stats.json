@@ -1,0 +1,21 @@
+{
+ "EN": {
+  "files": 228,
+  "bytes": 113976459368,
+  "tokens": 28494114842,
+  "tokens_B": 28.49,
+  "share_pct": 73.7
+ },
+ "ID": {
+  "files": 163,
+  "bytes": 40689890728,
+  "tokens": 10172472682,
+  "tokens_B": 10.17,
+  "share_pct": 26.3
+ },
+ "_total": {
+  "files": 391,
+  "tokens_B": 38.67,
+  "GB": 154.7
+ }
+}

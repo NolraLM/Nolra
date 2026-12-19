@@ -82,3 +82,9 @@ Semua progres ditulis apa adanya: apa yang dikerjain, hasil real, dan masalah ya
 - Keputusan komposisi (user delegasi): ID full 560 shard (~39B tok), EN capped 215 shard (~14B tok ≈ 28%), bahasa daerah bonus nanti. EN_MAX_TOKENIZED_SHARDS=215 di kaggle_pipeline.py (skip eng di shard_list kalau cap tercapai).
 - Tokenize unik: 536+ (ID 440 / EN 96) → ~9B token. Sisa ID ~120 shard, EN ~119 shard (sampai cap).
 - Pipeline loop di-restart dengan cap aktif.
+
+## 2026-12-19 — kernel 11 jam (terobos limit sesi)
+- User request: manfaatin sesi CPU Kaggle 12 jam, bukan 45 menit per run.
+- Rombak KERNEL_SCRIPT: DEADLINE 11 jam per run, upload token INCREMENTAL tiap 8 shard (commit "tokens from kaggle run") + checkpoint dedup.sqlite ke _state/dedup.sqlite tiap batch + hasil.json ditulis incremental. Output kaggle jadi kecil → tidak lagi kena limit 20GB.
+- Server: pick_shards jadi TIME-BASED (5.5 min/shard EN, 2.0 min/shard ID, budget 660 min ≈ 11h); MAX_MINUTES 13 jam.
+- Commit pushed. Loop lama di-kill setelah banyak run 16-shard (semua terlog); chain background baru: tunggu kernel lama COMPLETE → collect → mulai loop 11 jam.

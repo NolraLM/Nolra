@@ -56,6 +56,10 @@ DEADLINE = time.time() + 11 * 3600
 UPLOAD_EVERY = 8  # shards per HF commit
 
 shard_list = json.load(open(f"{IN}/shard_list.json"))
+try:
+    ALLOW_RESEEN = open(f"{IN}/allow_reseen.txt").read().strip() == "1"
+except FileNotFoundError:
+    ALLOW_RESEEN = False
 eval_hashes = set(json.load(open(f"{IN}/eval_hashes.json")))
 shutil.copy(f"{IN}/dedup.sqlite", WORK / "dedup.sqlite")
 con = sqlite3.connect(WORK / "dedup.sqlite")
@@ -117,8 +121,10 @@ for shard in shard_list:
                 if letters / max(len(t), 1) < 0.7:
                     continue
                 h = int.from_bytes(hashlib.blake2b(t.encode(), digest_size=8).digest(), "big", signed=True)
+                if h in eval_hashes:
+                    continue
                 cur = con.execute("INSERT OR IGNORE INTO seen(h) VALUES(?)", (h,))
-                if cur.rowcount == 0 or h in eval_hashes:
+                if cur.rowcount == 0 and not ALLOW_RESEEN:
                     continue
                 texts.append(t)
             encs = tok.encode_batch_fast(texts)
@@ -394,14 +400,101 @@ def collect_once() -> None:
         time.sleep(30)
 
 
+def run_repair_id() -> None:
+    """re-tokenize ID shards whose tokens were lost (allow_reseen=1), loop until done."""
+    with open(REPO / "corpus/manifests/id_missing.json") as fh:
+        missing = json.load(fh)
+    for rep in range(20):
+        todo = pick_shards(missing, 100000)
+        if not todo:
+            print("REPAIR_DONE")
+            return
+        print(f"repair run {rep + 1}: {len(todo)} shards", flush=True)
+        _prepare_custom(todo, allow_reseen=True)
+        wait_and_collect(todo)
+        missing = [k for k in missing if k not in done_keys()]
+
+
+def _prepare_custom(todo: list[str], allow_reseen: bool = False) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    for f_ in ("dedup_hashes.sqlite", "dedup_hashes.sqlite-wal", "dedup_hashes.sqlite-shm"):
+        src = Path("/workspace/Nolra/corpus_stage") / f_
+        if f_.endswith(("-wal", "-shm")) and not src.exists():
+            continue
+        shutil.copy(src, STATE_DIR / f_.replace("dedup_hashes", "dedup"))
+    shutil.copy(REPO / "tokenizer/nolra_bpe.json", STATE_DIR / "tokenizer.json")
+    shutil.copy(REPO / "corpus/manifests/eval_hashes.json", STATE_DIR / "eval_hashes.json")
+    hf_tok = subprocess.run(
+        ["grep", "-oE", r"hf_[A-Za-z0-9]+", str(Path.home() / ".secrets/hf_token.env")],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip().splitlines()[0]
+    (STATE_DIR / "hf_token.txt").write_text(hf_tok)
+    with open(STATE_DIR / "shard_list.json", "w") as fh:
+        json.dump(todo, fh)
+    (STATE_DIR / "allow_reseen.txt").write_text("1" if allow_reseen else "0")
+    subprocess.run(
+        ["python3", "-c",
+         (f"import sqlite3; c=sqlite3.connect({str(STATE_DIR / 'dedup.sqlite')!r});"
+          "c.execute('PRAGMA wal_checkpoint(TRUNCATE);'); c.close()")],
+        check=False,
+    )
+    meta = {"title": "nolra-state", "id": STATE_DATASET, "licenses": [{"name": "CC0-1.0"}]}
+    with open(STATE_DIR / "dataset-metadata.json", "w") as fh:
+        json.dump(meta, fh)
+    kaggle("datasets", "create", "-p", str(STATE_DIR), check=False)
+    rv = kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "repair-id state", check=False)
+    if rv.returncode != 0:
+        raise RuntimeError(f"dataset version failed: {rv.stderr[-300:]}")
+    ver_dir = Path("/tmp/nolra_vercheck")
+    for attempt in range(5):
+        time.sleep(60)
+        for _ in range(30):
+            st = kaggle("datasets", "status", STATE_DATASET, check=False).stdout.strip()
+            if "ready" in st.lower() or "complete" in st.lower():
+                break
+            time.sleep(30)
+        shutil.rmtree(ver_dir, ignore_errors=True)
+        ver_dir.mkdir(parents=True, exist_ok=True)
+        dl = kaggle("datasets", "download", "-f", "shard_list.json", STATE_DATASET,
+                    "-p", str(ver_dir), check=False)
+        served = None
+        if dl.returncode == 0:
+            with open(ver_dir / "shard_list.json") as fh:
+                served = json.load(fh)
+        if served == todo:
+            print("state dataset verified", flush=True)
+            break
+        print(f"stale, re-versioning (attempt {attempt + 1})", flush=True)
+        kaggle("datasets", "version", "-p", str(STATE_DIR), "-m", "re-version state")
+    else:
+        raise RuntimeError("could not verify state dataset version")
+    kdir = Path("/tmp/nolra_kernel")
+    kdir.mkdir(exist_ok=True)
+    (kdir / "nolra_builder.py").write_text(KERNEL_SCRIPT)
+    kmeta = {
+        "id": KERNEL, "title": "nolra-builder", "code_file": "nolra_builder.py",
+        "language": "python", "kernel_type": "script", "is_private": True,
+        "enable_gpu": False, "enable_internet": True,
+        "dataset_sources": [STATE_DATASET],
+        "competition_sources": [], "kernel_sources": [],
+    }
+    with open(kdir / "kernel-metadata.json", "w") as fh:
+        json.dump(kmeta, fh)
+    kaggle("kernels", "push", "-p", str(kdir))
+    print(f"kernel pushed with {len(todo)} shards", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "collect"])
+    ap.add_argument("cmd", choices=["run", "collect", "repair-id"])
     ap.add_argument("--max-shards", type=int, default=60)
     ap.add_argument("--repeats", type=int, default=100)
     args = ap.parse_args()
     if args.cmd == "collect":
         collect_once()
+        return
+    if args.cmd == "repair-id":
+        run_repair_id()
         return
     for i in range(args.repeats):
         todo = prepare(args.max_shards)
